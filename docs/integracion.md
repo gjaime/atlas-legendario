@@ -51,3 +51,7 @@ Eventos: `atlas_select_episode`, `atlas_youtube_click`, `atlas_filter_change`, `
 El `postMessage` requiere que el navegador comunique el origen del documento padre mediante `document.referrer`; no usar `referrerpolicy="no-referrer"` en el iframe si se desea el ajuste de altura y la transmisión de eventos. Las cuentas y las políticas de medición las decide el equipo que lo aloje.
 
 Para compartir un ejemplo concreto: `https://gjaime.github.io/atlas-legendario/?episode=406`. La búsqueda incluye los títulos y nombres de las fuentes y las etiquetas de shownotes que se hayan importado.
+
+## Adoptar el repositorio mediante un fork
+
+Hacer fork, habilitar GitHub Actions en esa copia y activar GitHub Pages con publicación desde Actions antes de ejecutar el workflow. La demo del autor es solo una opción para probar: la copia de LL puede publicar su propio dominio y ejecutar su propia actualización diaria. La clave opcional `YOUTUBE_API_KEY` y el identificador de Analytics se configuran en la copia que lo vaya a alojar; no dependen de cuentas del autor.
