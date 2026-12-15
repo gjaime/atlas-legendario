@@ -54,12 +54,15 @@ def youtube_id(value):
     return candidate if candidate and re.fullmatch(r'[A-Za-z0-9_-]{11}', candidate) else None
 
 
-def normalize(record, catalog_ids, queried):
+def normalize(record, catalog_ids, queried, episode_numbers=None):
     if not isinstance(record, dict) or record.get('released') is False:
         return None
     video_id = youtube_id(record.get('youtube'))
     episode = str(record.get('episode', ''))
     if video_id not in catalog_ids or not re.fullmatch(r'\d+(?:\.\d+)?', episode):
+        return None
+    expected = (episode_numbers or {}).get(video_id)
+    if expected is not None and float(expected) != float(episode):
         return None
     return {
         'video_id': video_id,
@@ -95,9 +98,10 @@ def main():
     catalog_rows = json.loads(args.catalog.read_text())['episodes']
     ids = {row['video_id'] for row in catalog_rows}
     numbers = {str(row['episode_number']) for row in catalog_rows if row.get('episode_number') is not None}
+    episode_numbers = {row['video_id']: row.get('episode_number') for row in catalog_rows}
     prior = json.loads(args.output.read_text()) if args.output.exists() else {'schema_version': 1, 'by_video_id': {}}
     records = prior['by_video_id']
-    imported, seen, complete, detail_errors = 0, set(), False, []
+    imported, updated_ids, seen, complete, detail_errors = 0, set(), set(), False, []
     pages = [API + '/episode/' + str(args.episode)] if args.episode else [API + '/episodes?page=' + str(page) for page in range(1, args.max_pages + 1)]
     for index, url in enumerate(pages):
         payload = fetch_json(url)
@@ -123,16 +127,19 @@ def main():
                 if not isinstance(detail, list) or len(detail) != 1:
                     continue
                 raw = detail[0]
-            row = normalize(raw, ids, queried)
+            row = normalize(raw, ids, queried, episode_numbers)
             if row:
                 records[row['video_id']] = row
-                imported += 1
+                updated_ids.add(row['video_id'])
+                imported = len(updated_ids)
         print(f'Página {index + 1}: {imported} correspondencias por ID de YouTube', flush=True)
         if index + 1 < len(pages):
             time.sleep(.25)
     output = {'schema_version': 1, 'source': API,
               'last_sync_at': datetime.now(timezone.utc).isoformat(),
-              'complete_inventory': complete, 'updated_records': imported, 'detail_errors': detail_errors,
+              'complete_inventory': complete or prior.get('complete_inventory', False),
+              'last_full_sync_at': datetime.now(timezone.utc).isoformat() if complete else prior.get('last_full_sync_at', prior.get('last_sync_at') if prior.get('complete_inventory') else None),
+              'updated_records': imported, 'detail_errors': detail_errors,
               'by_video_id': records}
     if not imported and not records:
         raise ValueError('No verified YouTube ID matches; prior file retained')

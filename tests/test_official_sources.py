@@ -20,6 +20,11 @@ class OfficialSources(unittest.TestCase):
         self.assertIsNone(normalize(raw, set(), 'now'))
         self.assertIsNone(normalize(raw | {'released': False}, {'2WqgtAaqNXo'}, 'now'))
 
+    def test_conflicting_episode_number_does_not_overwrite_identity(self):
+        raw = {'episode': '296', 'youtube': 'https://youtu.be/2WqgtAaqNXo', 'title': 'Conflicting official entry'}
+        self.assertIsNone(normalize(raw, {'2WqgtAaqNXo'}, 'now', {'2WqgtAaqNXo': 297}))
+        self.assertIsNotNone(normalize(raw | {'episode': '297'}, {'2WqgtAaqNXo'}, 'now', {'2WqgtAaqNXo': 297}))
+
     def test_links_require_safe_http_urls_and_real_youtube_hosts(self):
         self.assertIsNone(safe_url('javascript:alert(1)'))
         self.assertIsNone(safe_url('https://user:pass@example.org/'))

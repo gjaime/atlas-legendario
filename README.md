@@ -26,7 +26,7 @@ Abrir http://localhost:8000. La interfaz es HTML, CSS y JavaScript; no requiere 
 - Temas, invitados, tabla ordenable, CSV y fichas accesibles.
 - Hueco documentado del E29 de Paco Stanley, separado de las métricas de videos disponibles.
 - Actualizador diario de vistas, likes y comentarios, con histórico JSON y SQLite local.
-- Fuentes y shownotes de la API pública de LL, enlazados por ID de YouTube y atribuidos a su página oficial.
+- Fuentes y shownotes de la API pública de LL, enlazados por ID de YouTube y atribuidos a su página oficial: 395 videos enlazados en la importación inicial.
 - API oficial opcional mediante `YOUTUBE_API_KEY`; sin clave utiliza `yt-dlp`.
 - GitHub Actions a las **06:00 de Ciudad de México** (12:00 UTC), con ejecución manual y demo en GitHub Pages. El horario de GitHub es aproximado.
 - Alternativa `systemd` para que LL ejecute el proceso en su infraestructura.
