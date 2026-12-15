@@ -53,3 +53,5 @@ Pueden hacer fork, alojarlo por su cuenta o incorporar el código a su sitio. El
 ## Datos de acceso público
 
 El Atlas utiliza únicamente metadatos y contadores públicamente visibles de YouTube: títulos, fechas, vistas, likes y comentarios totales cuando están disponibles. No requiere acceso a la cuenta de Leyendas Legendarias, YouTube Studio ni a sus estadísticas privadas. La API oficial de YouTube Data v3 es una alternativa para obtener esos datos públicos mediante una clave propia; no se conecta a YouTube Analytics ni consulta retención, ingresos o datos personales de audiencia.
+
+Para comprobar la interfaz y el iframe entre dos orígenes, con Playwright y Chromium instalados: `python3 scripts/check_web.py`.

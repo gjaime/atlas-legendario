@@ -21,7 +21,7 @@ python3 -m venv .venv
 .venv/bin/python scripts/update_metrics.py
 ```
 
-`--backend youtube-api` obliga a usar la API; `--backend yt-dlp` fuerza extracción sin clave. `auto` elige la API cuando encuentra `YOUTUBE_API_KEY` y `yt-dlp` en caso contrario. La API consulta lotes de hasta 50 IDs. El extractor usa dos trabajadores por defecto, timeouts y reintentos, sin descargar audio ni video.
+`--backend youtube-api` obliga a usar la API; `--backend yt-dlp` fuerza extracción sin clave. `auto` elige la API cuando encuentra `YOUTUBE_API_KEY` y `yt-dlp` en caso contrario. La API consulta lotes de hasta 50 IDs. El extractor usa dos trabajadores por defecto, timeouts y reintentos, sin descargar audio ni video. Primero consulta tres videos para detectar un rechazo general del runner y evitar cientos de peticiones fallidas.
 
 Los archivos `infra/atlas-metrics.service` y `.timer` son una alternativa para Linux con systemd, desactivada hasta que el administrador los instale. Requieren un usuario de servicio `atlas`, el proyecto en `/opt/atlas-legendario`, la venv y `/var/lib/atlas-legendario` escribibles por ese usuario, y permisos de escritura en `web/data/`. La clave opcional puede definirse en `/etc/atlas-legendario.env`, legible solo por el administrador/servicio. Después de ajustar las rutas y permisos:
 

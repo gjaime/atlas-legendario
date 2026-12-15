@@ -178,8 +178,17 @@ def main():
         if backend == 'youtube-api':
             observations = fetch_api(ids, key)
         else:
+            # Detect an IP-wide refusal before making hundreds of doomed requests.
+            probe = ids[:3]
+            for video_id in probe:
+                try:
+                    observations[video_id] = fetch_ytdlp(video_id)
+                except Exception:
+                    failures.append(video_id)
+            if probe and not observations:
+                raise RuntimeError('YouTube refused the initial public-video probes; catalog unchanged. Use YOUTUBE_API_KEY or a different authorized runner.')
             with ThreadPoolExecutor(max_workers=args.workers) as pool:
-                pending = {pool.submit(fetch_ytdlp, video_id): video_id for video_id in ids}
+                pending = {pool.submit(fetch_ytdlp, video_id): video_id for video_id in ids[len(probe):]}
                 for future in as_completed(pending):
                     video_id = pending[future]
                     try:
