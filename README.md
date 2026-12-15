@@ -17,10 +17,17 @@ Creado por **[Kraken Lab](https://www.kraken-lab.work/)** · Gustavo Jaime Muño
 - **Demo:** https://gjaime.github.io/atlas-legendario/
 - **Modo integrable:** https://gjaime.github.io/atlas-legendario/?embed=1
 - **Pantalla retro de 8 bits:** https://gjaime.github.io/atlas-legendario/?pantalla=retro (monitores `&monitor=ll|verde|ambar`)
-- **Para Gabe y el equipo:** [presentación breve](docs/para-el-equipo.md)
 - **Para desarrollo web:** [integración y alojamiento](docs/integracion.md)
 - **Cómo está armado:** [arquitectura y procedencia](docs/arquitectura.md)
 - **Métricas:** [actualizador, ejecución manual e histórico](docs/actualizacion-diaria.md)
+
+## Capturas
+
+| Pantalla moderna | Retro · color LL |
+|---|---|
+| ![Carrusel de últimos episodios con miniaturas](docs/capturas/atlas-moderno.webp) | ![Ficha emergente del E406 en la pantalla retro color LL](docs/capturas/atlas-retro-ll.webp) |
+| **Retro · fósforo verde** | **Calendario retro: un carácter por historia** |
+| ![Ventana principal de la pantalla retro en monitor verde](docs/capturas/atlas-retro-verde.webp) | ![Calendario de episodios en la pantalla retro verde](docs/capturas/atlas-retro-verde-calendario.webp) |
 
 ## Probar en un minuto
 

@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.3.0 — 2026-12-15
+## 2.0.0 — 2026-12-15
 
 - Pantalla retro de 8 bits, elegible junto a la moderna: mismo catálogo y mismo HTML, otra capa visual (`assets/atlas-retro.css`).
 - Tres monitores de época: color LL (morado y amarillo), fósforo verde y fósforo ámbar. La elección se recuerda en el navegador y puede fijarse con `?pantalla=retro&monitor=verde`.
@@ -27,4 +27,4 @@
 - Conector de la API pública de LL para bibliografía y enlaces de shownotes, unido por ID de YouTube.
 - Referencia histórica documentada al E29, separada de las métricas del catálogo.
 - Analytics opcional bajo la cuenta que elija quien aloje el proyecto.
-- Guías de integración y operación, licencia MIT, créditos de los assets y borrador de correo para Gabe.
+- Guías de integración y operación, licencia MIT y créditos de los assets.
