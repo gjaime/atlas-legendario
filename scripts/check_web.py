@@ -22,6 +22,16 @@ with sync_playwright() as p:
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
  page.set_viewport_size({'width':390,'height':844})
+ page.locator('#search').fill('testgios jehoba')
+ assert page.locator('.cell[data-id="2WqgtAaqNXo"]').count()==1
+ page.locator('#search').fill('764')
+ assert page.locator('.cell[aria-label*="764"]').count()==1
+ page.locator('#search').fill('4.5')
+ assert page.locator('.cell').count()==1
+ assert page.locator('.cell').inner_text()=='E4.5'
+ page.locator('#search').fill('29')
+ assert page.locator('.cell').count()==0
+ assert page.locator('.archive-gap').count()==1
  page.locator('#search').fill('Los Testigos')
  page.locator('.cell[data-id="2WqgtAaqNXo"]').click()
  assert page.locator('#dialog-detail .official-page').get_attribute('href').endswith('/406')
@@ -42,7 +52,7 @@ with sync_playwright() as p:
  page.wait_for_function("interactions.some(e=>e.event==='atlas_select_episode')")
  frame.locator('#metric').select_option('like_count')
  assert frame.locator('#detail').count()==1
- frame.locator('#search').fill('Paco Stanley');assert frame.locator('.archive-gap').count()==1
+ frame.locator('#search').fill('paco stnaley');assert frame.locator('.archive-gap').count()==1
  assert not errors,errors
  browser.close()
 server.shutdown();host.shutdown()

@@ -55,3 +55,11 @@ Para compartir un ejemplo concreto: `https://gjaime.github.io/atlas-legendario/?
 ## Adoptar el repositorio mediante un fork
 
 Hacer fork, habilitar GitHub Actions en esa copia y activar GitHub Pages con publicación desde Actions antes de ejecutar el workflow. La demo del autor es solo una opción para probar: la copia de LL puede publicar su propio dominio y ejecutar su propia actualización diaria. La clave opcional `YOUTUBE_API_KEY` y el identificador de Analytics se configuran en la copia que lo vaya a alojar; no dependen de cuentas del autor.
+
+## Búsqueda aproximada
+
+El motor `assets/search.js` se ejecuta en el navegador. Normaliza acentos y puntuación y busca todas las palabras de la consulta, aunque estén en otro orden. Tolera una edición en palabras de cuatro a siete letras y hasta dos en palabras más largas, contando una transposición de letras contiguas como una edición. Los términos muy cortos conservan coincidencia literal o parcial para evitar resultados demasiado amplios.
+
+Ejemplos: «testgios jehoba» encuentra el E406; «paco stnaley» encuentra la referencia histórica del E29. Los números de episodio conocidos se buscan exactamente: 29 no encuentra E129 y 4.5 no encuentra E45. Para un número que no sea un episodio catalogado, como 764, sigue siendo posible encontrar títulos que lo mencionan. El prefijo E siempre indica una búsqueda de episodio.
+
+La búsqueda utiliza los mismos filtros de tema e invitado, conserva el calendario en orden cronológico y no envía el texto escrito a ningún servicio. Las pruebas del motor se ejecutan con `node --test tests/search.test.cjs`; Node solo se necesita para esas pruebas, no para alojar ni visualizar el Atlas.

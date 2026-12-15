@@ -30,6 +30,7 @@ Abrir http://localhost:8000. La interfaz es HTML, CSS y JavaScript; no requiere 
 ## Qué incluye
 
 - Catálogo inicial de 428 videos, con consulta y métricas fechadas.
+- Búsqueda tolerante a faltas de ortografía en títulos, invitados, fuentes y shownotes, sin enviar lo escrito a servicios externos.
 - Calendario adaptable: las columnas llenan el ancho disponible y las celdas móviles miden 28 px de alto.
 - Temas, invitados, tabla ordenable, CSV y fichas accesibles.
 - Hueco documentado del E29 de Paco Stanley, separado de las métricas de videos disponibles.

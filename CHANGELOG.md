@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.2.0 — 2026-12-15
+
+- Búsqueda aproximada por palabras: tolera acentos, omisiones, sustituciones y letras transpuestas.
+- Busca en títulos, invitados, temas, referencias y shownotes, incluido el hueco del E29.
+- Conserva coincidencias precisas por episodio, incluidos E4.5 y E29; permite seguir buscando temas numéricos como Red 764.
+- Motor local sin dependencias ni peticiones de búsqueda a servidores externos, con pruebas automatizadas en Node y navegador.
+
 ## 0.1.0 — 2026-12-14
 
 - Primera entrega pública e independiente de Atlas legendario.

@@ -26,6 +26,11 @@
   const officialByVideo = new Map();
   const topicsById = new Map();
   const searchIndex = new Map();
+  const gapSearchIndex = new Map(archivalGaps.map(note => {
+    const gap = note.dataset;
+    return [gap.gapId, AtlasSearch.createDocument(`E${gap.number} ${gap.title} ${gap.guests} episodio perdido lost media retirado`, Number(gap.number))];
+  }));
+  const knownEpisodeNumbers = new Set(archivalGaps.map(note => Number(note.dataset.number)));
   const compactView = window.matchMedia('(max-width: 1200px)');
   const touchView = window.matchMedia('(hover: none)');
   const dialog = $('episode-dialog');
@@ -42,7 +47,6 @@
       else button.removeAttribute('aria-haspopup');
     });
   });
-  const fold = text => String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const value = (n, precise = false) => n == null ? 'Sin dato' : (precise ? decimal : number).format(n);
   const thousands = n => n == null ? 'Sin dato' : n > 0 && n < 1000 ? '<1K' : `${number.format(n / 1000)}K`;
   function node(tag, text, className) {
@@ -213,15 +217,15 @@
   }
   function render() {
     hideTooltip();
-    const query = fold($('search').value.trim()), metric = $('metric').value, guest = $('guest').value;
+    const query = AtlasSearch.prepareQuery($('search').value, knownEpisodeNumbers), metric = $('metric').value, guest = $('guest').value;
     filtered = episodes.filter(e => (selectedTopic === 'all' || (selectedTopic === 'unclassified' ? !e.topics?.length : e.topics?.includes(selectedTopic))) &&
       (guest === 'all' || (guest === 'uncredited' ? !e.guests?.length : e.guests?.includes(guest))) &&
-      (!query || searchIndex.get(e.video_id).includes(query)));
+      AtlasSearch.matches(searchIndex.get(e.video_id), query));
     const visibleGaps = archivalGaps.filter(note => {
       const gap = note.dataset;
       const matches = (selectedTopic === 'all' || gap.topics.split(' ').includes(selectedTopic)) &&
         (guest === 'all' || gap.guests.split('; ').includes(guest)) &&
-        (!query || fold(`E${gap.number} ${gap.title} ${gap.guests} episodio perdido lost media retirado`).includes(query));
+        AtlasSearch.matches(gapSearchIndex.get(gap.gapId), query);
       note.hidden = !matches;
       return matches;
     });
@@ -489,10 +493,11 @@
     episodes = [...unique.values()].sort((a,b) => (a.published_at ?? '9999').localeCompare(b.published_at ?? '9999') || b.playlist_position - a.playlist_position);
     (data.topic_index ?? []).forEach(topic => topicsById.set(topic.id, topic));
     episodes.forEach(e => {
+      if (e.episode_number != null) knownEpisodeNumbers.add(e.episode_number);
       const official = officialByVideo.get(e.video_id);
       const references = (official?.sources ?? []).map(source => source.title).join(' ');
       const notes = (official?.shownotes ?? []).map(note => note.label).join(' ');
-      searchIndex.set(e.video_id, fold(`${e.title} ${e.episode_number ?? ''} ${(e.guests ?? []).join(' ')} ${(e.topics ?? []).map(id => topicsById.get(id)?.label ?? id).join(' ')} ${official?.official_title ?? ''} ${references} ${notes}`));
+      searchIndex.set(e.video_id, AtlasSearch.createDocument(`${e.title} ${e.episode_number ?? ''} ${(e.guests ?? []).join(' ')} ${(e.topics ?? []).map(id => topicsById.get(id)?.label ?? id).join(' ')} ${official?.official_title ?? ''} ${references} ${notes}`, e.episode_number));
     });
     const initialEpisode = new URLSearchParams(location.search).get('episode');
     if (initialEpisode && /^\d+(?:\.\d+)?$/.test(initialEpisode)) $('search').value = initialEpisode;
