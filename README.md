@@ -12,6 +12,8 @@ Un mapa abierto para volver a las historias de **Leyendas Legendarias**: calenda
 
 Preparado para que el equipo del podcast pueda probarlo, adaptarlo e integrarlo en su web. Es un homenaje independiente; no es un producto oficial del podcast.
 
+Creado por **[Kraken Lab](https://www.kraken-lab.work/)** · Gustavo Jaime Muñoz.
+
 - **Demo:** https://gjaime.github.io/atlas-legendario/
 - **Modo integrable:** https://gjaime.github.io/atlas-legendario/?embed=1
 - **Para Gabe y el equipo:** [presentación breve](docs/para-el-equipo.md)
