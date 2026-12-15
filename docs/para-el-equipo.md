@@ -6,6 +6,8 @@ La propuesta es ofrecer otra forma de explorar su archivo: por año y mes, tema 
 
 Pueden probarlo en la demo, incorporarlo como un módulo o tomar el código y alojarlo en su propia infraestructura. No requiere conectar cuentas para probarlo. No contiene la configuración de Analytics del autor; pueden activar la suya si lo desean.
 
+Las fichas pueden enlazar también las fuentes y shownotes que LL ya publica en su web, con atribución y fecha de consulta, usando su propia API pública.
+
 El catálogo inicial tiene 428 videos consultados el 13 de diciembre de 2026. El E29 de Paco Stanley se conserva como una referencia histórica separada, con fuentes. El proyecto distingue la clasificación editorial de las métricas observadas en YouTube.
 
 Incluye un actualizador de métricas con capturas históricas y una tarea diaria. El programa consulta vistas, likes y comentarios; los contadores no se presentan como una calificación de calidad.

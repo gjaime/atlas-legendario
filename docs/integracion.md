@@ -49,3 +49,5 @@ document.addEventListener('atlas:interaction', event => {
 Eventos: `atlas_select_episode`, `atlas_youtube_click`, `atlas_filter_change`, `atlas_search`, `atlas_csv_download`, `atlas_gap_view`. La búsqueda envía la longitud y cantidad de resultados; no el texto escrito.
 
 El `postMessage` requiere que el navegador comunique el origen del documento padre mediante `document.referrer`; no usar `referrerpolicy="no-referrer"` en el iframe si se desea el ajuste de altura y la transmisión de eventos. Las cuentas y las políticas de medición las decide el equipo que lo aloje.
+
+Para compartir un ejemplo concreto: `https://gjaime.github.io/atlas-legendario/?episode=406`. La búsqueda incluye los títulos y nombres de las fuentes y las etiquetas de shownotes que se hayan importado.

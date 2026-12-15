@@ -21,7 +21,7 @@
 <script src="assets/atlas.js" defer></script>
 <script src="assets/embed.js" defer></script>
 </head>
-<body data-catalog-url="data/catalog.json" data-analytics-id="">
+<body data-catalog-url="data/catalog.json" data-analytics-id="" data-sources-url="data/official-sources.json">
   <a class="skip-link" href="#atlas">Ir al explorador</a>
   <header class="site-header"><a href="https://www.leyendaslegendarias.com/">Leyendas Legendarias</a><a href="https://github.com/gjaime/atlas-legendario">Código y datos ↗</a></header>
   <main class="shell">
@@ -41,7 +41,7 @@
     <section id="atlas" class="explorer">
       <div class="section-heading"><div><span class="eyebrow">01 / EXPLORA EL ARCHIVO</span><h2>Cada cuadro, una historia.</h2></div><p id="updated">Consultando el archivo…</p></div>
       <form class="controls" onsubmit="return false">
-        <label class="search">Encuentra una historia<input id="search" type="search" placeholder="Título o número de episodio" autocomplete="off"></label>
+        <label class="search">Encuentra una historia<input id="search" type="search" placeholder="Título, número o referencia" autocomplete="off"></label>
         <label class="metric-filter">Colorear por<select id="metric"><option value="view_count">Vistas totales</option><option value="likes_per_1000_views">Likes por cada mil vistas</option><option value="like_count">Likes totales</option></select></label>
         <label>Invitado acreditado<select id="guest"><option value="all">Todos los invitados</option><option value="uncredited">Sin invitado identificado</option></select></label>
       </form>

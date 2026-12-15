@@ -4,7 +4,7 @@ Hola, Gabe:
 
 Soy Gustavo Jaime. Escucho Leyendas Legendarias y, entre datos y ganas de volver a algunos episodios, terminé haciendo un Atlas interactivo del podcast.
 
-Permite explorar el archivo por año, mes, tema e invitados, y cada episodio lleva al video oficial. También dejé una referencia al E29 de Paco Stanley, con su contexto y fuentes.
+Permite explorar el archivo por año, mes, tema e invitados, y cada episodio lleva al video oficial. También puede enlazar las fuentes y shownotes que ustedes publican en su web; ya integré su API pública como fuente atribuida. También dejé una referencia al E29 de Paco Stanley, con su contexto y fuentes.
 
 Lo separé en un repositorio público para que puedan probarlo y, si les sirve, tomar el código, adaptarlo e integrarlo en su página. Incluye una versión que se puede incrustar en la sección de episodios y un actualizador diario de métricas de YouTube.
 

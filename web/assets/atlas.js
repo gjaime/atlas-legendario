@@ -23,6 +23,7 @@
   const tableSort = { key: 'published_at', direction: 1 };
   let episodes = [], filtered = [], selected = null, groups = [], selectedTopic = 'all';
   const archivalGaps = [...document.querySelectorAll('[data-archive-gap]')];
+  const officialByVideo = new Map();
   const topicsById = new Map();
   const searchIndex = new Map();
   const compactView = window.matchMedia('(max-width: 1200px)');
@@ -143,6 +144,35 @@
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     panel.append(list, link, node('p', `Cifras consultadas: ${instant.format(new Date(episode.queried_at))} (Ciudad de México).`, 'audit'));
+    const official = officialByVideo.get(episode.video_id);
+    if (official) {
+      const section = node('section', null, 'official-notes');
+      const officialLink = node('a', 'Shownotes y fuentes en la web oficial ↗', 'official-page');
+      officialLink.href = official.page_url;
+      officialLink.target = '_blank'; officialLink.rel = 'noopener noreferrer';
+      section.append(officialLink);
+      const bibliography = node('details');
+      bibliography.append(node('summary', `Fuentes y material de LL (${official.sources.length} referencias · ${official.shownotes.length} shownotes)`));
+      const sources = node('ul');
+      official.sources.forEach(source => {
+        const item = node('li');
+        if (source.url) {
+          const link = node('a', source.title + ' ↗');
+          link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+          item.append(link);
+        } else item.textContent = source.title;
+        sources.append(item);
+      });
+      bibliography.append(sources);
+      const notes = node('ul');
+      official.shownotes.forEach(note => {
+        const item = node('li'), link = node('a', (note.label || 'Material oficial') + ' ↗');
+        link.href = note.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+        item.append(link); notes.append(item);
+      });
+      bibliography.append(notes, node('p', `Publicados por Leyendas Legendarias. Consulta: ${instant.format(new Date(official.queried_at))}.`, 'audit'));
+      section.append(bibliography); panel.append(section);
+    }
     const tags = node('div', null, 'episode-topics');
     (episode.topics ?? []).forEach(id => tags.append(node('span', topicsById.get(id)?.label ?? id, 'topic-label')));
     if (tags.childNodes.length) panel.append(tags);
@@ -446,14 +476,27 @@
   }
   document.addEventListener('click', trackYouTubeClick);
   document.addEventListener('auxclick', trackYouTubeClick);
+  const officialRequest = fetch(document.body.dataset.sourcesUrl || 'data/official-sources.json', { cache: 'no-store' })
+    .then(response => response.ok ? response.json() : { by_video_id: {} })
+    .catch(() => ({ by_video_id: {} }));
   fetch(document.body.dataset.catalogUrl || 'data/catalog.json', { cache: 'no-store' }).then(response => {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return response.json();
-  }).then(data => {
+  }).then(async data => {
+    const official = await officialRequest;
+    Object.entries(official.by_video_id ?? {}).forEach(([id, record]) => officialByVideo.set(id, record));
     const unique = new Map(data.episodes.map(e => [e.video_id, e]));
     episodes = [...unique.values()].sort((a,b) => (a.published_at ?? '9999').localeCompare(b.published_at ?? '9999') || b.playlist_position - a.playlist_position);
     (data.topic_index ?? []).forEach(topic => topicsById.set(topic.id, topic));
-    episodes.forEach(e => searchIndex.set(e.video_id, fold(`${e.title} ${e.episode_number ?? ''} ${(e.guests ?? []).join(' ')} ${(e.topics ?? []).map(id => topicsById.get(id)?.label ?? id).join(' ')}`)));
+    episodes.forEach(e => {
+      const official = officialByVideo.get(e.video_id);
+      const references = (official?.sources ?? []).map(source => source.title).join(' ');
+      const notes = (official?.shownotes ?? []).map(note => note.label).join(' ');
+      searchIndex.set(e.video_id, fold(`${e.title} ${e.episode_number ?? ''} ${(e.guests ?? []).join(' ')} ${(e.topics ?? []).map(id => topicsById.get(id)?.label ?? id).join(' ')} ${official?.official_title ?? ''} ${references} ${notes}`));
+    });
+    const initialEpisode = new URLSearchParams(location.search).get('episode');
+    if (initialEpisode && /^\d+(?:\.\d+)?$/.test(initialEpisode)) $('search').value = initialEpisode;
+
     const menuTopics = [{ id: 'all', label: 'Todos', episode_count: episodes.length }, ...(data.topic_index ?? []),
       { id: 'unclassified', label: 'Sin clasificar', episode_count: episodes.filter(e => !e.topics?.length).length }];
     menuTopics.forEach(topic => {

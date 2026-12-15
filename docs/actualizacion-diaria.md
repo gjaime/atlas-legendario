@@ -63,3 +63,19 @@ Referencias: [videos.list](https://developers.google.com/youtube/v3/docs/videos/
 ## Datos de acceso público
 
 El Atlas utiliza únicamente metadatos y contadores públicamente visibles de YouTube: títulos, fechas, vistas, likes y comentarios totales cuando están disponibles. No requiere acceso a la cuenta de Leyendas Legendarias, YouTube Studio ni a sus estadísticas privadas. La API oficial de YouTube Data v3 es una alternativa para obtener esos datos públicos mediante una clave propia; no se conecta a YouTube Analytics ni consulta retención, ingresos o datos personales de audiencia.
+
+## Fuentes y shownotes oficiales
+
+La web de LL consume una API pública independiente de YouTube: `https://api.leyendaslegendarias.com/wp-json/wp/v2/episodes?page=1` y el detalle `/episode/406`, por ejemplo. El listado contiene títulos y números; el detalle añade el enlace de YouTube, bibliografía y material complementario. El importador cruza el ID del video con el catálogo: no supone que dos títulos parecidos correspondan al mismo registro.
+
+```sh
+python3 scripts/sync_official_sources.py
+python3 scripts/sync_official_sources.py --max-pages 3
+python3 scripts/sync_official_sources.py --episode 406
+```
+
+La primera orden recorre hasta 100 páginas del índice; la segunda refresca solo las tres páginas más recientes y conserva los registros anteriores; la tercera actualiza un episodio concreto. Cada detalle se consulta de forma secuencial, con una pausa breve. Los errores individuales se registran en `detail_errors`; si falla el índice, el archivo publicado anterior no se reemplaza.
+
+`web/data/official-sources.json` conserva enlaces y títulos de las fuentes, etiquetas y enlaces del material de shownotes, página oficial y fecha de consulta. No copia el guion completo, no descarga las imágenes ni convierte la bibliografía sin URL en enlaces inventados. El Atlas atribuye esa selección a Leyendas Legendarias y enlaza su página para consultar el contenido completo.
+
+El workflow diario refresca también las tres páginas más recientes. Si el servidor de notas está temporalmente caído, mantiene la captura anterior sin impedir la publicación de métricas de YouTube que sí fueron obtenidas. Ejecutar una sincronización completa cuando se quieran incorporar cambios en notas antiguas.

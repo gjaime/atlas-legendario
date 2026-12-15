@@ -21,6 +21,15 @@ with sync_playwright() as p:
  for width in [320,390,600,1440]:
   page.set_viewport_size({'width':width,'height':844})
   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ page.set_viewport_size({'width':390,'height':844})
+ page.locator('#search').fill('Los Testigos')
+ page.locator('.cell[data-id="2WqgtAaqNXo"]').click()
+ assert page.locator('#dialog-detail .official-page').get_attribute('href').endswith('/406')
+ page.locator('#dialog-detail .official-notes summary').click()
+ assert page.locator('#dialog-detail .official-notes li').count()==11
+ page.keyboard.press('Escape');page.locator('#search').fill('Penton')
+ assert page.locator('.cell[data-id="2WqgtAaqNXo"]').count()==1
+ page.locator('#search').fill('')
  assert page.locator('.archive-gap').count()==1
  page.set_viewport_size({'width':390,'height':844});page.locator('.cell').first.click()
  assert page.locator('.episode-dialog').is_visible();page.keyboard.press('Escape')

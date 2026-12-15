@@ -223,3 +223,9 @@ footer>a { display: inline-flex; align-items: center; min-height: 44px; }
 .embedded .year-title small { display: inline; margin-left: 10px; }
 .embedded .month-inline-label { display: block; color: var(--accent); font: 10px/1.6 ui-monospace,monospace; min-height: 22px; }
 .embedded .detail.embedded-detail { display: block; position: static; grid-column: 1/-1; margin-bottom: 16px; }
+
+.official-notes { margin: 18px 0; padding-top: 14px; border-top: 1px solid var(--line); }
+.official-page { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
+.official-notes summary { cursor: pointer; margin-block: 10px; }
+.official-notes ul { padding-left: 20px; overflow-wrap: anywhere; }
+.official-notes li { margin-bottom: 10px; }
