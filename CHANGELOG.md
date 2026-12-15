@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.3.0 — 2026-12-15
 
 - Pantalla retro de 8 bits, elegible junto a la moderna: mismo catálogo y mismo HTML, otra capa visual (`assets/atlas-retro.css`).
 - Tres monitores de época: color LL (morado y amarillo), fósforo verde y fósforo ámbar. La elección se recuerda en el navegador y puede fijarse con `?pantalla=retro&monitor=verde`.

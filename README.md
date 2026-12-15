@@ -16,6 +16,7 @@ Creado por **[Kraken Lab](https://www.kraken-lab.work/)** · Gustavo Jaime Muño
 
 - **Demo:** https://gjaime.github.io/atlas-legendario/
 - **Modo integrable:** https://gjaime.github.io/atlas-legendario/?embed=1
+- **Pantalla retro de 8 bits:** https://gjaime.github.io/atlas-legendario/?pantalla=retro (monitores `&monitor=ll|verde|ambar`)
 - **Para Gabe y el equipo:** [presentación breve](docs/para-el-equipo.md)
 - **Para desarrollo web:** [integración y alojamiento](docs/integracion.md)
 - **Cómo está armado:** [arquitectura y procedencia](docs/arquitectura.md)
@@ -35,6 +36,9 @@ Abrir http://localhost:8000. La interfaz es HTML, CSS y JavaScript; no requiere 
 - Búsqueda tolerante a faltas de ortografía en títulos, invitados, fuentes y shownotes, sin enviar lo escrito a servicios externos.
 - Calendario adaptable: las columnas llenan el ancho disponible y las celdas móviles miden 28 px de alto.
 - Temas, invitados, tabla ordenable, CSV y fichas accesibles.
+- Carrusel de últimos episodios y ficha con miniatura, resumen, capítulos con enlace al minuto, shownotes y fuentes.
+- Pantalla retro de 8 bits elegible junto a la moderna (predeterminada): arranque tipo BIOS, ventanas de modo texto y monitores color LL, verde y ámbar. Mismos datos, otra capa visual.
+- Miniaturas servidas desde el propio sitio (WebP a color y PNG de 8 bits): el navegador del visitante no consulta YouTube.
 - Hueco documentado del E29 de Paco Stanley, separado de las métricas de videos disponibles.
 - Actualizador de vistas, likes y comentarios, a demanda, con histórico JSON y SQLite local.
 - Fuentes y shownotes de la API pública de LL, enlazados por ID de YouTube y atribuidos a su página oficial: 395 videos enlazados en la importación inicial.
