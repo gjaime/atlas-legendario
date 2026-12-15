@@ -1,5 +1,16 @@
 # Cambios
 
+## Sin publicar
+
+- Pantalla retro de 8 bits, elegible junto a la moderna: mismo catálogo y mismo HTML, otra capa visual (`assets/atlas-retro.css`).
+- Tres monitores de época: color LL (morado y amarillo), fósforo verde y fósforo ámbar. La elección se recuerda en el navegador y puede fijarse con `?pantalla=retro&monitor=verde`.
+- Calendario con densidad de pixeles (░ ▒ ▓ █) dibujada en CSS, sin depender de la fuente.
+- Miniaturas, logotipo y emblema en 8 bits (8 niveles de gris coloreados por un filtro SVG del monitor). Se generan con `scripts/atlas_pixels.py`; el navegador del visitante no consulta YouTube.
+- Fuente VT323 servida desde el propio sitio (SIL OFL 1.1), sin Google Fonts.
+- Carrusel de últimos episodios y ficha con resumen, capítulos (con enlace al minuto en YouTube), shownotes y fuentes. El resumen y los capítulos salen de la descripción pública y viven en `web/data/episode-notes.json` (`scripts/atlas_notes.py`); la página lo carga aparte.
+- Pantalla retro como aplicación de modo texto: arranque tipo BIOS una vez por sesión, barra de menú, ventana de marco doble, calendario de un carácter por historia y ficha emergente con paneles. Teclas: `/` buscar, F2 ficha oficial, F7 monitor, Esc cerrar.
+- Miniatura a color del episodio en la ficha de la pantalla moderna: WebP 320×180 servido desde el propio sitio, generado por el mismo `scripts/atlas_pixels.py`.
+
 ## 0.2.0 — 2026-12-15
 
 - Búsqueda aproximada por palabras: tolera acentos, omisiones, sustituciones y letras transpuestas.

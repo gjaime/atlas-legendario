@@ -15,7 +15,7 @@ import urllib.error
 import urllib.request
 from zoneinfo import ZoneInfo
 
-ROOT = Path(__file__).resolve().parents[1]
+from atlas_paths import DATA_DIR, ROOT
 TZ = ZoneInfo('America/Mexico_City')
 COUNTERS = ('view_count', 'like_count', 'comment_count')
 
@@ -158,8 +158,8 @@ def save_sqlite(path, snapshot):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--catalog', type=Path, default=ROOT / 'web/data/catalog.json')
-    parser.add_argument('--history-dir', type=Path, default=ROOT / 'web/data/history')
+    parser.add_argument('--catalog', type=Path, default=DATA_DIR / 'catalog.json')
+    parser.add_argument('--history-dir', type=Path, default=DATA_DIR / 'history')
     parser.add_argument('--state-dir', type=Path, default=ROOT / 'var')
     parser.add_argument('--backend', choices=['auto', 'yt-dlp', 'youtube-api'], default='auto')
     parser.add_argument('--workers', type=int, choices=range(1, 5), default=2)

@@ -19,7 +19,7 @@ Creado por **[Kraken Lab](https://www.kraken-lab.work/)** · Gustavo Jaime Muño
 - **Para Gabe y el equipo:** [presentación breve](docs/para-el-equipo.md)
 - **Para desarrollo web:** [integración y alojamiento](docs/integracion.md)
 - **Cómo está armado:** [arquitectura y procedencia](docs/arquitectura.md)
-- **Datos diarios:** [actualizador, horario e histórico](docs/actualizacion-diaria.md)
+- **Métricas:** [actualizador, ejecución manual e histórico](docs/actualizacion-diaria.md)
 
 ## Probar en un minuto
 
@@ -36,14 +36,14 @@ Abrir http://localhost:8000. La interfaz es HTML, CSS y JavaScript; no requiere 
 - Calendario adaptable: las columnas llenan el ancho disponible y las celdas móviles miden 28 px de alto.
 - Temas, invitados, tabla ordenable, CSV y fichas accesibles.
 - Hueco documentado del E29 de Paco Stanley, separado de las métricas de videos disponibles.
-- Actualizador diario de vistas, likes y comentarios, con histórico JSON y SQLite local.
+- Actualizador de vistas, likes y comentarios, a demanda, con histórico JSON y SQLite local.
 - Fuentes y shownotes de la API pública de LL, enlazados por ID de YouTube y atribuidos a su página oficial: 395 videos enlazados en la importación inicial.
 - API oficial opcional mediante `YOUTUBE_API_KEY`; sin clave utiliza `yt-dlp`.
-- GitHub Actions a las **06:00 de Ciudad de México** (12:00 UTC), con ejecución manual y demo en GitHub Pages. El horario de GitHub es aproximado.
+- GitHub Actions: pruebas y demo en GitHub Pages en cada push; actualización de métricas **manual** (Run workflow → `refresh_metrics`). Se puede programar con `schedule` o con el timer de systemd incluido.
 - Alternativa `systemd` para que LL ejecute el proceso en su infraestructura.
 - Analytics desactivado por defecto. LL puede conectar su propia propiedad o escuchar los eventos del módulo.
 
-El actualizador diario refresca los videos **ya catalogados**. La incorporación de nuevos episodios se realiza con el recolector de inventario, descrito en la guía de actualización. Las etiquetas aprobadas no se sobrescriben al actualizar contadores.
+El actualizador de métricas refresca los videos **ya catalogados**. La incorporación de nuevos episodios se realiza con el recolector de inventario, descrito en la guía de actualización. Las etiquetas aprobadas no se sobrescriben al actualizar contadores.
 
 ## Actualizar y comprobar
 

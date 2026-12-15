@@ -52,9 +52,31 @@ El `postMessage` requiere que el navegador comunique el origen del documento pad
 
 Para compartir un ejemplo concreto: `https://gjaime.github.io/atlas-legendario/?episode=406`. La búsqueda incluye los títulos y nombres de las fuentes y las etiquetas de shownotes que se hayan importado.
 
+## Pantalla retro de 8 bits
+
+El Atlas ofrece dos pantallas sobre los mismos datos: la moderna y una retro de 8 bits con monitor color LL, verde o ámbar. El visitante la elige en los controles y su elección se guarda en su navegador. También puede fijarse por URL, útil para un enlace o un iframe: `?pantalla=retro&monitor=ambar`. Para abrir en modo retro por defecto, usar `data-display-default="retro"` en el `body`.
+
+Las imágenes de 8 bits están en `web/img/px/`: una por video (120×68, ocho niveles de gris) más el logotipo y el emblema. Un filtro SVG del monitor les da color, así que no hay versiones por monitor. Para episodios nuevos:
+
+```sh
+.venv/bin/python scripts/atlas_pixels.py
+```
+
+El mismo script genera la miniatura a color de la pantalla moderna en `web/img/thumbs/` (WebP 320×180). Descarga la miniatura pública una sola vez a `local-data/` (fuera de Git) y genera solo las imágenes faltantes. Si una imagen no existe, la ficha simplemente no la muestra.
+
+## Resumen y capítulos de cada episodio
+
+`web/data/episode-notes.json` guarda, por video, un resumen breve y los capítulos. Ambos salen de la descripción pública de YouTube: los primeros párrafos, sin bloques de patrocinio ni promoción del canal, y las marcas de tiempo que YouTube usa como capítulos. Para episodios nuevos:
+
+```sh
+.venv/bin/python scripts/atlas_notes.py --fetch-missing
+```
+
+Solo consulta los videos que aún no tienen notas. Si un episodio no tiene descripción, la ficha omite esas secciones.
+
 ## Adoptar el repositorio mediante un fork
 
-Hacer fork, habilitar GitHub Actions en esa copia y activar GitHub Pages con publicación desde Actions antes de ejecutar el workflow. La demo del autor es solo una opción para probar: la copia de LL puede publicar su propio dominio y ejecutar su propia actualización diaria. La clave opcional `YOUTUBE_API_KEY` y el identificador de Analytics se configuran en la copia que lo vaya a alojar; no dependen de cuentas del autor.
+Hacer fork, habilitar GitHub Actions en esa copia y activar GitHub Pages con publicación desde Actions antes de ejecutar el workflow. La demo del autor es solo una opción para probar: la copia de LL puede publicar su propio dominio y ejecutar su propia actualización de métricas cuando lo decidan. La clave opcional `YOUTUBE_API_KEY` y el identificador de Analytics se configuran en la copia que lo vaya a alojar; no dependen de cuentas del autor.
 
 ## Búsqueda aproximada
 
@@ -62,4 +84,4 @@ El motor `assets/search.js` se ejecuta en el navegador. Normaliza acentos y punt
 
 Ejemplos: «testgios jehoba» encuentra el E406; «paco stnaley» encuentra la referencia histórica del E29. Los números de episodio conocidos se buscan exactamente: 29 no encuentra E129 y 4.5 no encuentra E45. Para un número que no sea un episodio catalogado, como 764, sigue siendo posible encontrar títulos que lo mencionan. El prefijo E siempre indica una búsqueda de episodio.
 
-La búsqueda utiliza los mismos filtros de tema e invitado, conserva el calendario en orden cronológico y no envía el texto escrito a ningún servicio. Las pruebas del motor se ejecutan con `node --test tests/search.test.cjs`; Node solo se necesita para esas pruebas, no para alojar ni visualizar el Atlas.
+La búsqueda utiliza los mismos filtros de tema e invitado, conserva el calendario en orden cronológico y no envía el texto escrito a ningún servicio. Las pruebas del motor se ejecutan con `node --test scripts/test_leyendas_search.cjs`; Node solo se necesita para esas pruebas, no para alojar ni visualizar el Atlas.

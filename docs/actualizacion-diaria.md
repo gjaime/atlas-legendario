@@ -1,15 +1,15 @@
-# Actualización diaria de métricas
+# Actualización de métricas
 
 El proyecto separa dos tareas:
 
-1. **Actualizar contadores de los videos catalogados**, diariamente, sin modificar sus títulos, fechas ni etiquetas revisadas.
+1. **Actualizar contadores de los videos catalogados**, cuando el equipo lo decida, sin modificar sus títulos, fechas ni etiquetas revisadas.
 2. **Incorporar nuevos videos o revisar el inventario**, mediante el recolector de metadatos. No se agregan episodios de otras playlists automáticamente.
 
 ## Ejecución en GitHub
 
-El workflow `site.yml` se ejecuta cada día a las 12:00 UTC, equivalentes a las 06:00 de Ciudad de México. GitHub puede retrasar o saltarse una ejecución bajo carga; no es un servicio con horario garantizado. Se puede ejecutar manualmente en Actions → Atlas → Run workflow, marcando `refresh_metrics`.
+La actualización es **manual**: en Actions → Atlas → Run workflow, marcar `refresh_metrics`. Cada push a `main` solo ejecuta las pruebas y publica `web/` en Pages, sin consultar YouTube. Si quieren una ejecución diaria, pueden añadir al workflow un disparador `schedule` (por ejemplo `cron: '0 12 * * *'`, 06:00 de Ciudad de México) y la misma condición en los pasos de actualización; GitHub puede retrasar o saltarse esas ejecuciones bajo carga. Otra opción es el timer de systemd descrito abajo, en un servidor propio.
 
-Después de una captura aceptable, el workflow guarda el catálogo y el histórico en Git y publica `web/` en Pages en la misma ejecución. Si la captura no alcanza el umbral mínimo, no escribe un catálogo nuevo ni publica métricas incompletas como si fueran completas: el último sitio correcto continúa disponible y el trabajo muestra el fallo.
+Después de una captura aceptable, la ejecución manual guarda el catálogo y el histórico en Git y publica `web/` en Pages en la misma ejecución. Si la captura no alcanza el umbral mínimo, no escribe un catálogo nuevo ni publica métricas incompletas como si fueran completas: el último sitio correcto continúa disponible y el trabajo muestra el fallo.
 
 Por defecto usa `yt-dlp`. Para usar la API oficial, crear en el fork el secret `YOUTUBE_API_KEY` con una clave de un proyecto donde YouTube Data API v3 esté habilitada. No se requiere acceso a la cuenta privada del podcast para consultar estadísticas públicas de estos IDs. Nunca colocar la clave en archivos de `web/` ni en la URL del iframe.
 
@@ -78,4 +78,4 @@ La primera orden recorre hasta 100 páginas del índice; la segunda refresca sol
 
 `web/data/official-sources.json` conserva enlaces y títulos de las fuentes, etiquetas y enlaces del material de shownotes, página oficial y fecha de consulta. No copia el guion completo, no descarga las imágenes ni convierte la bibliografía sin URL en enlaces inventados. El Atlas atribuye esa selección a Leyendas Legendarias y enlaza su página para consultar el contenido completo.
 
-El workflow diario refresca también las tres páginas más recientes. Si el servidor de notas está temporalmente caído, mantiene la captura anterior sin impedir la publicación de métricas de YouTube que sí fueron obtenidas. Ejecutar una sincronización completa cuando se quieran incorporar cambios en notas antiguas.
+La ejecución manual con `refresh_metrics` refresca también las tres páginas más recientes. Si el servidor de notas está temporalmente caído, mantiene la captura anterior sin impedir la publicación de métricas de YouTube que sí fueron obtenidas. Ejecutar una sincronización completa cuando se quieran incorporar cambios en notas antiguas.

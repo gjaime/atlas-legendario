@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart LR
-  YT[YouTube: contadores públicos] --> M[Actualizador diario]
+  YT[YouTube: contadores públicos] --> M[Actualizador de métricas]
   LL[API pública de Leyendas Legendarias] --> S[Importador de fuentes y shownotes]
   M --> C[Catálogo e histórico JSON]
   S --> O[Referencias oficiales por ID de video]
@@ -12,7 +12,7 @@ flowchart LR
   A --> H[Alojamiento propio de LL]
 ```
 
-El sitio es estático. Los procesos de datos se ejecutan fuera del navegador, por GitHub Actions o por un timer del servidor que el equipo elija. El visitante no tiene que conectarse a la API de YouTube ni proporcionar credenciales.
+El sitio es estático. Los procesos de datos se ejecutan fuera del navegador, por GitHub Actions (a demanda) o por un timer del servidor que el equipo elija. El visitante no tiene que conectarse a la API de YouTube ni proporcionar credenciales.
 
 Las fuentes cumplen funciones distintas:
 

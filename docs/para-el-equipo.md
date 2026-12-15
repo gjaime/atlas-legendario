@@ -10,7 +10,7 @@ Las fichas pueden enlazar también las fuentes y shownotes que LL ya publica en 
 
 El catálogo inicial tiene 428 videos consultados el 13 de diciembre de 2026. El E29 de Paco Stanley se conserva como una referencia histórica separada, con fuentes. El proyecto distingue la clasificación editorial de las métricas observadas en YouTube.
 
-Incluye un actualizador de métricas con capturas históricas y una tarea diaria. El programa consulta vistas, likes y comentarios; los contadores no se presentan como una calificación de calidad.
+Incluye un actualizador de métricas con capturas históricas, que se ejecuta a demanda y puede programarse en la infraestructura que prefieran. El programa consulta vistas, likes y comentarios; los contadores no se presentan como una calificación de calidad.
 
 La adopción puede ser gradual: primero un enlace a la demo, después un módulo en `/episodios` y, si les sirve, alojamiento y mantenimiento bajo su control. La guía técnica está en [integracion.md](integracion.md).
 

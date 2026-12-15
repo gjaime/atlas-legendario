@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from update_metrics import atomic_json
 
-ROOT = Path(__file__).resolve().parents[1]
+from atlas_paths import DATA_DIR, ROOT
 API = 'https://api.leyendaslegendarias.com/wp-json/wp/v2'
 
 
@@ -88,8 +88,8 @@ def fetch_json(url):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--catalog', type=Path, default=ROOT / 'web/data/catalog.json')
-    parser.add_argument('--output', type=Path, default=ROOT / 'web/data/official-sources.json')
+    parser.add_argument('--catalog', type=Path, default=DATA_DIR / 'catalog.json')
+    parser.add_argument('--output', type=Path, default=DATA_DIR / 'official-sources.json')
     parser.add_argument('--max-pages', type=int, default=100)
     parser.add_argument('--episode', type=int, help='Import one official episode for a targeted refresh')
     args = parser.parse_args()

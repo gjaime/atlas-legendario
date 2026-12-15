@@ -1,0 +1,244 @@
+/* Atlas legendario · retro 8-bit display.
+   Same markup and data as the modern display: body.retro plus one monitor
+   class (monitor-ll | monitor-verde | monitor-ambar) restyle it. */
+
+@font-face { font-family: 'VT323'; src: url('../fonts/vt323/VT323-Regular.woff2') format('woff2'); font-display: swap; }
+
+/* Display switch: visible in both modes. */
+.display-switch { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.display-switch legend { float: left; margin-right: 4px; padding: 0; font-size: 12px; color: var(--muted); }
+.switch-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.switch-group button { min-height: 44px; padding: 0 14px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+.switch-group button[aria-pressed=true] { background: var(--accent); color: #160c21; border-color: var(--accent); }
+.retro-only, .px { display: none; }
+/* leyendas.css shows every .podcast-logo img (0,1,1); hide the 8-bit ones outside retro. */
+.podcast-logo img.px, .podcast-logo img.retro-only { display: none; }
+.retro .podcast-logo img.retro-only { display: block; }
+.pixel-filters { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* Monitors: shared variable names with leyendas.css, plus four density levels. */
+body.retro { --bg: #1e0f35; --panel: #2b1650; --deep: #120821; --ink: #e6dcf7; --muted: #b9a5df; --line: #9d82d1; --accent: #ffd83d; --purple: #d18a8f; --l1: #a4649d; --l2: #d18a8f; --l3: #f0b860; --l4: #ffd83d; --glow: rgba(255,216,61,.3); --faint: #5e4590; --shadow: #0d0618; }
+body.retro.monitor-verde { --bg: #04130a; --panel: #082414; --deep: #020a05; --ink: #4fe07a; --muted: #33c060; --line: #24994b; --accent: #b4ffc6; --purple: #4fe07a; --l1: #1d7a3a; --l2: #2fb35a; --l3: #5fe887; --l4: #b4ffc6; --glow: rgba(80,255,130,.4); --faint: #0f4d22; --shadow: #000; }
+body.retro.monitor-ambar { --bg: #140b02; --panel: #22140a; --deep: #0a0501; --ink: #ffb000; --muted: #d99a20; --line: #b07510; --accent: #ffdd99; --purple: #ffb000; --l1: #7a4c0a; --l2: #b8740f; --l3: #ffb000; --l4: #ffdd99; --glow: rgba(255,176,0,.4); --faint: #5a3a08; --shadow: #000; }
+
+body.retro { font-family: 'VT323', ui-monospace, monospace; font-size: 20px; line-height: 1.25; text-shadow: 0 0 3px var(--glow); }
+.retro *, .retro *::before, .retro *::after { border-radius: 0 !important; }
+.retro h1, .retro h2, .retro h3, .retro h4, .retro h1 em, .retro .eyebrow, .retro .edition, .retro .stats span, .retro .map-meta, .retro .section-heading>p, .retro label, .retro .year-title, .retro .cell, .retro input, .retro select, .retro button, .retro .site-header { font-family: inherit; font-weight: 400; letter-spacing: 0; }
+.retro h1 { font-size: clamp(56px, 7vw, 96px); line-height: .9; }
+.retro h1 em { color: var(--accent); font-style: normal; }
+.retro .eyebrow, .retro .edition, .retro .map-help, .retro label, .retro .map-meta { font-size: 18px; }
+.retro .signal { border-radius: 0; }
+.retro .retro-only.switch-group { display: flex; }
+.retro img.retro-only { display: block; }
+.retro .modern-logo { display: none; }
+
+/* Menu bar and text-mode windows. */
+.retro .site-header { background: var(--accent); color: var(--bg); border: 0; text-shadow: none; font-size: 20px; }
+.retro .site-header span { color: var(--bg); }
+.retro .controls, .retro .detail, .retro .archive-note, .retro .listing, .retro .topics, .retro .episode-dialog { background: var(--panel); border: 4px double var(--line); }
+.retro .detail { border-top: 4px double var(--accent); }
+.retro input, .retro select { background: var(--deep); color: var(--accent); border: 2px solid var(--line); font-size: 20px; }
+.retro .switch-group button { background: var(--deep); border: 2px solid var(--line); font-size: 20px; }
+.retro .switch-group button[aria-pressed=true], .retro .topic-button[aria-pressed=true] { background: var(--accent); color: var(--bg); border-color: var(--accent); text-shadow: none; }
+.retro .topic-button { background: var(--deep); border: 2px solid var(--line); color: var(--ink); font-family: inherit; font-size: 18px; }
+.retro a:focus-visible, .retro button:focus-visible, .retro input:focus-visible, .retro select:focus-visible, .retro summary:focus-visible { outline: 3px solid var(--accent); }
+
+/* Calendar: each episode is a block whose pixel density is its metric level (░ ▒ ▓ █),
+   drawn with CSS so it never depends on font coverage. */
+.retro .month-group { flex-direction: row; flex-wrap: wrap; align-content: flex-start; gap: 3px; border-inline-start: 1px dotted var(--line); }
+.retro .cell { width: 24px; min-height: 24px; height: 24px; padding: 0; border: 0; font-size: 0; color: transparent; text-shadow: none; background: var(--deep) !important; }
+.retro .cell::after { content: none; }
+.retro .cell[data-level="0"] { background: conic-gradient(var(--l1) 25%, transparent 0) 0 0 / 4px 4px, var(--deep) !important; }
+.retro .cell[data-level="1"] { background: conic-gradient(var(--l2) 25%, transparent 0 50%, var(--l2) 0 75%, transparent 0) 0 0 / 4px 4px, var(--deep) !important; }
+.retro .cell[data-level="2"] { background: conic-gradient(transparent 25%, var(--l3) 0) 0 0 / 4px 4px, var(--deep) !important; }
+.retro .cell[data-level="3"] { background: var(--l4) !important; }
+.retro .cell.missing { background: var(--deep) !important; outline: 1px dotted var(--line); outline-offset: -3px; }
+.retro .cell.metric-excluded { background: var(--deep) !important; box-shadow: inset 0 0 0 2px var(--line); }
+.retro .cell[aria-pressed=true] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.retro .month-empty { color: var(--line); font-size: 18px; }
+.retro .gradient { background: linear-gradient(90deg, var(--l1) 0 25%, var(--l2) 0 50%, var(--l3) 0 75%, var(--l4) 0); }
+.retro .archive-gap { font-family: inherit; background: var(--ink); color: var(--bg); text-shadow: none; }
+.retro .episode-tooltip { background: var(--panel); border: 4px double var(--accent); color: var(--ink); font-family: 'VT323', ui-monospace, monospace; font-size: 18px; }
+
+/* 8-bit pictures: grayscale levels coloured by the monitor's SVG filter, integer scale only. */
+.retro .px { image-rendering: pixelated; filter: url(#px-ll); }
+.retro.monitor-verde .px { filter: url(#px-verde); }
+.retro.monitor-ambar .px { filter: url(#px-ambar); }
+.retro .podcast-logo { width: auto; }
+.retro .podcast-logo .px { width: 266px; height: 66px; }
+.retro .podcast-logo .px-emblem { width: 128px; height: 128px; margin: 16px auto 0; }
+.pixel-thumb { margin: 0 0 14px; }
+.pixel-thumb img { display: block; width: 240px; height: 136px; border: 2px solid var(--line); background: var(--deep); }
+.episode-dialog .pixel-thumb img { width: 360px; height: 204px; max-width: 100%; }
+.pixel-thumb figcaption { color: var(--muted); font-size: 16px; }
+
+/* Static scanlines; removed when the visitor asks for more contrast. */
+body.retro::after { content: ''; position: fixed; inset: 0; z-index: 40; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
+@media (prefers-contrast: more) { body.retro::after { display: none; } body.retro { text-shadow: none; } }
+@media (max-width: 720px) { body.retro { font-size: 18px; } .retro .podcast-logo .px { width: 133px; height: 33px; } .retro .podcast-logo .px-emblem { width: 64px; height: 64px; } }
+
+/* VT323 is legible from ~16px: lift the modern display's small monospace labels. */
+.retro .explore-link, .retro .section-heading>p, .retro .year-title, .retro .detail dl, .retro .detail .audit, .retro .tooltip-meta, .retro .tooltip-kicker, .retro .display-switch legend, .retro .topics h3, .retro .dialog-header h2, .retro caption, .retro th, .retro td, .retro .stats span { font-size: 17px; }
+.retro .year-title small { font-size: 15px; }
+.retro .missing-key { background: var(--deep); border: 1px dotted var(--line); }
+.retro .special-key { background: var(--deep); box-shadow: inset 0 0 0 2px var(--line); border: 0; }
+.retro .archive-key { background: var(--ink); border: 0; }
+.retro .podcast-logo { min-width: 0; max-width: 100%; }
+.retro .podcast-logo .px { max-width: 100%; height: auto; }
+
+/* ── Text-mode application: menu bar, windows, pop-up episode sheet, boot screen ── */
+.retro .modern-only { display: none; }
+.retro span.retro-only { display: inline; }
+.retro label.retro-only { display: flex; }
+.retro p.retro-only { display: block; }
+html:has(body.retro) { scroll-padding-top: 64px; }
+.retro .site-header { background: var(--deep); color: var(--muted); padding-block: 6px; font-size: 18px; }
+.retro .site-header span { color: var(--muted); }
+.retro .site-header a { color: var(--accent); }
+
+.retro .retro-menubar { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; flex-wrap: wrap; gap: 2px 14px; padding: 2px 5vw; background: var(--accent); color: var(--bg); text-shadow: none; font-size: 22px; }
+.retro .retro-menubar button, .retro .retro-menubar a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 6px; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; text-decoration: none; }
+.retro .retro-menubar button:hover, .retro .retro-menubar a:hover { background: var(--bg); color: var(--accent); }
+.retro .retro-menubar :focus-visible { outline: 3px solid var(--bg); outline-offset: -3px; }
+.retro .menu-mark { padding-right: 4px; }
+.retro .menu-monitor { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.retro .menu-monitor button { border: 2px solid var(--bg); padding: 0 10px; }
+.retro .menu-monitor button[aria-pressed=true] { background: var(--bg); color: var(--accent); }
+
+.retro .retro-statusbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; justify-content: space-between; gap: 16px; padding: 2px 5vw; background: var(--muted); color: var(--bg); text-shadow: none; font-size: 19px; }
+body.retro { padding-bottom: 34px; }
+
+/* Main window: double frame with its title on the border. */
+.retro .explorer { position: relative; margin-top: 48px; padding: 30px 24px 24px; border: 5px double var(--line); }
+.retro .explorer::before { content: '╡ ATLAS LEGENDARIO · VOL. 01 ╞' / ''; position: absolute; top: -17px; left: 50%; transform: translateX(-50%); padding: 0 10px; background: var(--bg); color: var(--accent); font-size: 26px; white-space: nowrap; }
+.retro .section-heading { justify-content: flex-end; }
+.retro .section-heading>div { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.retro .section-heading>p { margin: 0 0 12px; max-width: none; }
+
+.retro .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; padding: 0; background: none; border: 0; }
+.retro .controls>label { display: flex; align-items: center; gap: 10px; font-size: 22px; color: var(--ink); }
+.retro .controls .search { flex: 1 1 320px; }
+.retro .controls input, .retro .controls select { width: auto; margin: 0; min-height: 40px; padding: 2px 8px; font-size: 22px; }
+.retro .controls input { flex: 1; min-width: 0; border: 0; border-bottom: 2px solid var(--line); }
+.retro .controls select { max-width: 260px; }
+.retro .display-switch, .retro .topics { display: none; }
+
+/* Latest episodes as a text-mode panel. */
+.retro .latest { margin: 18px 0; padding: 12px 16px 14px; border: 2px solid var(--line); }
+.retro .latest-head h3 { font-size: 24px; color: var(--accent); }
+.retro .latest-pager { font: inherit; font-size: 20px; }
+.retro .latest-pager button { background: var(--panel); border: 2px solid var(--line); color: var(--ink); font-size: 20px; }
+.retro #latest-next:not(:disabled) { background: var(--accent); color: var(--bg); border-color: var(--accent); text-shadow: none; }
+.retro .latest-card { gap: 6px; min-height: 150px; padding: 10px 12px; background: var(--panel); border: 2px solid var(--faint); color: var(--ink); font-family: inherit; font-size: 20px; }
+.retro .latest-card:hover, .retro .latest-card:focus-visible { border-color: var(--accent); }
+.retro .latest-meta, .retro .latest-title, .retro .latest-views { padding: 0; }
+.retro .latest-meta, .retro .latest-views { font: inherit; font-size: 19px; }
+.retro .latest-num { background: var(--accent); color: var(--bg); padding: 0 6px; text-shadow: none; }
+.retro .latest-title { color: var(--accent); font-size: 22px; line-height: 1.15; }
+.retro .latest-bar { width: calc(var(--share,0) * 70px); min-width: 12px; height: 16px; background: repeating-linear-gradient(90deg, var(--l3) 0 12px, transparent 12px 14px); }
+
+/* Calendar: one character per story, one line per year. */
+.retro .atlas-layout { grid-template-columns: minmax(0,1fr); }
+.retro .atlas-layout>.detail { display: none; }
+.retro .month-header { border-top: 0; border-bottom: 1px solid var(--line); padding: 4px 0; }
+.retro .calendar-year-label, .retro .month-labels { font: inherit; font-size: 18px; color: var(--muted); }
+.retro .month-labels { text-align: left; }
+.retro .year-row { padding: 3px 0; border-top: 0; }
+.retro .year-title { margin: 0; font-size: 20px; color: var(--accent); border-right: 1px solid var(--line); }
+.retro .year-title small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.retro .year-cells { gap: 4px 8px; }
+.retro .month-group { border: 0; padding: 0; gap: 1px; }
+.retro .archive-gap { width: 24px; min-height: 24px; height: 24px; padding: 0; border: 0; font-size: 0; }
+.retro .archive-gap::before { content: '?'; font-size: 20px; }
+@media (hover: hover) and (pointer: fine) {
+  .retro .cell { width: 12px; height: 20px; min-height: 20px; }
+  .retro .archive-gap { width: 12px; height: 20px; min-height: 20px; }
+  .retro .cell[aria-pressed=true] { outline-width: 2px; outline-offset: 1px; }
+}
+.retro .month-empty { line-height: 20px; color: var(--faint); }
+
+/* Episode sheet: a pop-up window over a hatched backdrop. */
+.retro .episode-dialog { inset: 0; margin: auto; width: min(1180px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0 24px; background: var(--panel); color: var(--ink); border: 5px double var(--accent); box-shadow: 14px 14px 0 var(--shadow); overflow: auto; }
+.retro .episode-dialog::backdrop { background: repeating-linear-gradient(45deg, #24123fe8 0 2px, #1e0f35e8 2px 6px); }
+.retro.monitor-verde .episode-dialog::backdrop { background: repeating-linear-gradient(45deg, #061a0ee8 0 2px, #04130ae8 2px 6px); }
+.retro.monitor-ambar .episode-dialog::backdrop { background: repeating-linear-gradient(45deg, #1a0f05e8 0 2px, #140b02e8 2px 6px); }
+.retro .dialog-header { justify-content: center; padding: 8px 48px 4px; background: var(--panel); border: 0; }
+.retro .dialog-header h2 { font-size: 26px; color: var(--accent); text-transform: uppercase; text-align: center; }
+.retro .dialog-header h2::before { content: '╡ ' / ''; }
+.retro .dialog-header h2::after { content: ' ╞' / ''; }
+.retro .dialog-header button { position: absolute; right: -12px; top: 4px; border: 0; font-size: 24px; color: var(--accent); background: none; }
+.retro .episode-dialog .dialog-detail { display: grid; grid-template-columns: auto minmax(0,1fr); grid-template-areas: "fig title" "fig main" "panels panels" "foot foot"; gap: 10px 24px; padding: 10px 0 16px; border: 0; background: none; font-size: 20px; }
+.retro .dialog-detail>.eyebrow { display: none; }
+.retro .dialog-detail>h3 { grid-area: title; margin: 0; font-size: 38px; line-height: 1.05; color: var(--accent); }
+.retro .dialog-detail>figure { grid-area: fig; margin: 0; }
+.retro .dialog-detail .pixel-thumb img { box-sizing: content-box; width: 480px; height: 272px; max-width: none; padding: 6px; border: 2px solid var(--line); background: var(--deep); }
+.retro .dialog-detail .pixel-thumb figcaption { font-size: 18px; }
+.retro .dialog-detail>.ficha-main { grid-area: main; }
+.retro .dialog-detail>.ficha-panels { grid-area: panels; margin: 6px 0 0; padding: 0; border: 0; }
+.retro .dialog-detail>.ficha-foot { grid-area: foot; }
+.retro .ficha-main dl { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 4px 24px; margin: 12px 0; }
+.retro .ficha-main dl>div { padding: 0; border-bottom: 1px dotted var(--faint); font-size: 20px; }
+.retro .ficha-main dt { color: var(--muted); }
+.retro .episode-topics { margin: 0; gap: 10px; }
+.retro .topic-label { background: var(--line); color: var(--bg); border: 0; padding: 0 8px; text-transform: uppercase; text-shadow: none; font-size: 18px; }
+.retro .episode-summary { color: var(--ink); font-size: 20px; line-height: 1.2; }
+.retro .ficha-actions { flex-direction: row; flex-wrap: wrap; gap: 14px; }
+.retro .watch { display: inline-flex; align-items: center; padding: 8px 14px; font-size: 20px; font-weight: 400; color: var(--bg); text-shadow: none; }
+.retro .official-page { padding: 6px 14px; border: 2px solid var(--accent); font-size: 20px; text-decoration: none; }
+.retro .official-page:hover { background: var(--accent); color: var(--bg); }
+.retro .ficha-panels>summary { display: none; }
+.retro .ficha-panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+.retro .ficha-panel-grid section { padding: 10px 14px; border: 2px solid var(--line); }
+.retro .ficha-panels h4 { margin: 0 0 6px; font-size: 24px; font-weight: 400; letter-spacing: 0; color: var(--accent); }
+.retro .ficha-panels ul, .retro .ficha-panels ol { list-style: none; padding: 0; font-size: 20px; line-height: 1.2; }
+.retro .ficha-panels li { margin: 3px 0; }
+.retro .ficha-panels a { color: var(--accent); text-decoration: none; }
+.retro .ficha-panels a:hover { background: var(--accent); color: var(--bg); }
+.retro .ficha-shownotes a::before { content: '► ' / ''; }
+.retro .ficha-sources li::before { content: '[■] ' / ''; }
+.retro .chapter-time { font: inherit; color: var(--line); margin-right: 2px; }
+.retro .ficha-panels .audit, .retro .ficha-foot .audit { font: inherit; font-size: 17px; color: var(--muted); }
+.retro .dialog-keys { position: sticky; bottom: 0; margin: 0 -24px; padding: 4px 16px; background: var(--muted); color: var(--bg); text-shadow: none; font-size: 20px; }
+@media (max-width: 900px) {
+  .retro .episode-dialog { width: calc(100% - 16px); max-height: calc(100dvh - 16px); padding: 0 14px; box-shadow: none; }
+  .retro .episode-dialog .dialog-detail { grid-template-columns: minmax(0,1fr); grid-template-areas: "title" "fig" "main" "panels" "foot"; }
+  .retro .dialog-detail>h3 { font-size: 30px; }
+  .retro .dialog-detail .pixel-thumb img { width: 240px; height: 136px; }
+  .retro .ficha-main dl { grid-template-columns: minmax(0,1fr); }
+  .retro p.dialog-keys { display: none; }
+}
+
+/* Boot screen: shown once per session when the page opens in retro. */
+.retro .boot-screen[open] { display: block; width: min(880px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 28px 34px; background: var(--deep); color: var(--ink); border: 2px solid var(--line); font-size: 24px; line-height: 1.2; }
+.retro .boot-screen::backdrop { background: #000; }
+.retro .boot-screen .px { display: block; }
+.boot-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.boot-head div img { width: 399px; height: 99px; max-width: 100%; height: auto; }
+.boot-head>img { width: 128px; height: 128px; flex: none; }
+#boot-title { margin: 8px 0 0; color: var(--accent); }
+.boot-lines { list-style: none; margin: 22px 0 0; padding: 0; }
+.boot-lines li { display: flex; align-items: baseline; gap: 8px; animation: boot-line 10ms steps(1) both; animation-delay: calc(var(--i, 0) * 140ms); }
+.boot-leader { flex: 1; border-bottom: 3px dotted var(--muted); transform: translateY(-5px); }
+.boot-lines strong { font-weight: 400; color: var(--accent); }
+.boot-lines .boot-alert { padding: 0 4px; background: var(--ink); color: var(--deep); text-shadow: none; }
+.boot-hint { margin: 22px 0 0; color: var(--muted); }
+.boot-hint kbd { font: inherit; color: var(--accent); }
+.boot-prompt { margin: 14px 0 0; font-size: 28px; }
+.boot-prompt span:first-child { color: var(--accent); }
+.boot-cursor { display: inline-block; width: .55em; height: .9em; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: boot-blink 1s steps(1) infinite; }
+#boot-enter { display: block; margin: 12px 0 0 auto; min-height: 44px; padding: 6px 14px; background: none; border: 2px solid var(--accent); color: var(--accent); font: inherit; cursor: pointer; }
+#boot-enter:hover, #boot-enter:focus-visible { background: var(--accent); color: var(--deep); }
+@keyframes boot-line { from { visibility: hidden; } }
+@keyframes boot-blink { 50% { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .boot-lines li, .boot-cursor { animation: none; } }
+
+@media (hover: none), (max-width: 720px) { .retro .retro-statusbar { display: none; } body.retro { padding-bottom: 0; } }
+@media (max-width: 720px) {
+  .retro .retro-menubar { position: static; font-size: 20px; gap: 0 8px; padding-inline: 12px; }
+  .retro .menu-monitor { margin-left: 0; }
+  .retro .menu-monitor>span { display: none; }
+  .retro .explorer { padding: 26px 12px 16px; border-width: 4px; }
+  .retro .explorer::before { font-size: 20px; top: -14px; }
+  .retro .boot-screen[open] { padding: 20px; font-size: 20px; }
+  .boot-head>img { width: 64px; height: 64px; }
+}

@@ -35,8 +35,10 @@ with sync_playwright() as p:
  page.locator('#search').fill('Los Testigos')
  page.locator('.cell[data-id="2WqgtAaqNXo"]').click()
  assert page.locator('#dialog-detail .official-page').get_attribute('href').endswith('/406')
- page.locator('#dialog-detail .official-notes summary').click()
- assert page.locator('#dialog-detail .official-notes li').count()==11
+ page.locator('#dialog-detail .ficha-panels summary').click()
+ assert page.locator('#dialog-detail .ficha-shownotes li, #dialog-detail .ficha-sources li').count()==11
+ assert page.locator('#dialog-detail .ficha-chapters li').count()>0
+ assert page.locator('#dialog-detail .episode-summary').count()==1
  page.keyboard.press('Escape');page.locator('#search').fill('Penton')
  assert page.locator('.cell[data-id="2WqgtAaqNXo"]').count()==1
  page.locator('#search').fill('')

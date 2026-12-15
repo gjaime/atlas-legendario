@@ -3,9 +3,10 @@
   const $ = id => document.getElementById(id);
   function track(eventName, parameters = {}) {
     window.dispatchEvent(new CustomEvent('atlas:interaction', { detail: { event: eventName, parameters } }));
-    if (typeof window.gtag !== 'function' || !window.atlasAnalyticsId) return;
+    const analyticsId = window.atlasAnalyticsId || window.krakenAnalyticsId;
+    if (typeof window.gtag !== 'function' || !analyticsId) return;
     try {
-      window.gtag('event', eventName, { ...parameters, send_to: window.atlasAnalyticsId });
+      window.gtag('event', eventName, { ...parameters, send_to: analyticsId });
     } catch (_) { /* Measurement must never interrupt the explorer. */ }
   }
   const selectionMetrics = () => ({ result_count: filtered.length, topic: selectedTopic, metric: $('metric').value });
@@ -21,9 +22,10 @@
   const kindNames = { episodio: 'Episodio numerado', especial: 'Especial', desmuerto: 'Desmuerto', por_revisar: 'Por clasificar' };
   const titleOrder = new Intl.Collator('es', { numeric: true, sensitivity: 'base' });
   const tableSort = { key: 'published_at', direction: 1 };
-  let episodes = [], filtered = [], selected = null, groups = [], selectedTopic = 'all';
+  let episodes = [], filtered = [], selected = null, groups = [], selectedTopic = 'all', latest = [], latestStart = 0;
   const archivalGaps = [...document.querySelectorAll('[data-archive-gap]')];
   const officialByVideo = new Map();
+  const notesByVideo = new Map();
   const topicsById = new Map();
   const searchIndex = new Map();
   const gapSearchIndex = new Map(archivalGaps.map(note => {
@@ -40,13 +42,54 @@
     const rect = dialog.getBoundingClientRect();
     if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
   });
-  compactView.addEventListener('change', () => {
-    if (!compactView.matches && dialog.open) dialog.close();
+  // The retro display always shows the episode as a pop-up window; the modern one only on small screens.
+  const detailInDialog = () => compactView.matches || display.mode === 'retro';
+  function syncPopupHints() {
     document.querySelectorAll('.cell').forEach(button => {
-      if (compactView.matches) button.setAttribute('aria-haspopup', 'dialog');
+      if (detailInDialog()) button.setAttribute('aria-haspopup', 'dialog');
       else button.removeAttribute('aria-haspopup');
     });
+  }
+  compactView.addEventListener('change', () => {
+    if (!detailInDialog() && dialog.open) dialog.close();
+    syncPopupHints();
+    renderLatest();
   });
+  // Display: the same data drawn as the modern atlas or as an 8-bit text-mode screen.
+  const DISPLAYS = ['moderna', 'retro'], MONITORS = ['ll', 'verde', 'ambar'];
+  const pixelsUrl = document.body.dataset.pixelsUrl || 'img/px/';
+  const thumbsUrl = document.body.dataset.thumbsUrl || 'img/thumbs/';
+  const display = { mode: document.body.dataset.displayDefault === 'retro' ? 'retro' : 'moderna', monitor: 'll' };
+  try { Object.assign(display, JSON.parse(localStorage.getItem('atlas-display') || '{}')); } catch (_) { /* Private mode: keep defaults. */ }
+  const displayParams = new URLSearchParams(location.search);
+  if (DISPLAYS.includes(displayParams.get('pantalla'))) display.mode = displayParams.get('pantalla');
+  if (MONITORS.includes(displayParams.get('monitor'))) display.monitor = displayParams.get('monitor');
+  if (!DISPLAYS.includes(display.mode)) display.mode = 'moderna';
+  if (!MONITORS.includes(display.monitor)) display.monitor = 'll';
+  function applyDisplay(persist) {
+    document.body.classList.toggle('retro', display.mode === 'retro');
+    MONITORS.forEach(monitor => document.body.classList.toggle(`monitor-${monitor}`, display.mode === 'retro' && display.monitor === monitor));
+    document.querySelectorAll('#display-mode button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.display === display.mode)));
+    document.querySelectorAll('button[data-monitor]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.monitor === display.monitor)));
+    if (persist) {
+      try { localStorage.setItem('atlas-display', JSON.stringify({ mode: display.mode, monitor: display.monitor })); } catch (_) { /* Not persisted. */ }
+    }
+  }
+  applyDisplay(false);
+  function changeDisplay(change) {
+    const modeChanged = change.mode && change.mode !== display.mode;
+    Object.assign(display, change);
+    applyDisplay(true);
+    if (modeChanged) {
+      if (dialog.open) dialog.close();
+      if (episodes.length) render();
+      renderLatest();
+    }
+    track('atlas_display_change', { display: display.mode, monitor: display.monitor });
+  }
+  document.querySelectorAll('button[data-display], button[data-monitor]').forEach(button => button.addEventListener('click', () => {
+    changeDisplay(button.dataset.display ? { mode: button.dataset.display } : { monitor: button.dataset.monitor });
+  }));
   const value = (n, precise = false) => n == null ? 'Sin dato' : (precise ? decimal : number).format(n);
   const thousands = n => n == null ? 'Sin dato' : n > 0 && n < 1000 ? '<1K' : `${number.format(n / 1000)}K`;
   function node(tag, text, className) {
@@ -121,12 +164,99 @@
     if (seconds == null) return 'Sin dato';
     return `${Math.floor(seconds / 3600)} h ${Math.floor(seconds % 3600 / 60)} min`;
   }
+  // Image errors do not bubble; one capturing listener also covers the dialog's cloned figures.
+  document.addEventListener('error', event => {
+    if (event.target instanceof HTMLImageElement && event.target.matches('.pixel-thumb img, .episode-thumb img, .latest-card img')) event.target.closest('figure, .latest-thumb')?.remove();
+  }, true);
+  function externalLink(text, url, className) {
+    const link = node('a', text, className);
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    return link;
+  }
+  function clock(total) {
+    const pad = n => String(n).padStart(2, '0');
+    const hours = Math.floor(total / 3600), minutes = Math.floor(total % 3600 / 60), rest = total % 60;
+    return hours ? `${hours}:${pad(minutes)}:${pad(rest)}` : `${pad(minutes)}:${pad(rest)}`;
+  }
+  function episodePicture(episode) {
+    const retro = display.mode === 'retro';
+    // Retro: 8-level grayscale coloured by the monitor's SVG filter. Modern: colour WebP.
+    // Both are built by scripts/atlas_pixels.py and served by the site; a missing one is hidden.
+    const figure = node('figure', null, retro ? 'pixel-thumb' : 'episode-thumb');
+    const picture = node('img', null, retro ? 'px' : null);
+    picture.src = retro ? `${pixelsUrl}${encodeURIComponent(episode.video_id)}.png` : `${thumbsUrl}${encodeURIComponent(episode.video_id)}.webp`;
+    picture.alt = '';
+    picture.width = retro ? 120 : 320;
+    picture.height = retro ? 68 : 180;
+    picture.decoding = 'async';
+    figure.append(picture);
+    if (retro) figure.append(node('figcaption', 'MINIATUR.PCX · 120×68 px · 8 tonos'));
+    return figure;
+  }
+  function episodePanels(episode, official, notes) {
+    const sections = [];
+    if (notes?.chapters?.length) {
+      const section = node('section', null, 'ficha-chapters');
+      const list = node('ol');
+      notes.chapters.forEach(([start, title]) => {
+        const item = node('li');
+        const link = externalLink('', `${episode.youtube_url}&t=${start}s`, 'chapter-link');
+        link.dataset.videoId = episode.video_id;
+        link.append(node('span', clock(start), 'chapter-time'), document.createTextNode(` ${title}`));
+        item.append(link);
+        list.append(item);
+      });
+      section.append(node('h4', 'Capítulos'), list);
+      sections.push(section);
+    }
+    if (official?.shownotes?.length) {
+      const section = node('section', null, 'ficha-shownotes');
+      const list = node('ul');
+      official.shownotes.forEach(note => {
+        const item = node('li');
+        item.append(externalLink(note.label || 'Material oficial', note.url));
+        list.append(item);
+      });
+      section.append(node('h4', 'Shownotes'), list, node('p', 'Imágenes en la ficha oficial de LL.', 'audit'));
+      sections.push(section);
+    }
+    if (official?.sources?.length) {
+      const section = node('section', null, 'ficha-sources');
+      const list = node('ul');
+      official.sources.forEach(source => {
+        const item = node('li');
+        if (source.url) item.append(externalLink(source.title, source.url));
+        else item.textContent = source.title;
+        list.append(item);
+      });
+      section.append(node('h4', 'Fuentes'), list, node('p', `Publicadas por Leyendas Legendarias. Consulta: ${instant.format(new Date(official.queried_at))}.`, 'audit'));
+      sections.push(section);
+    }
+    if (!sections.length) return null;
+    // Modern: a collapsed block under the figures. Retro: three open panels, as in a text-mode window.
+    const panels = node('details', null, 'ficha-panels');
+    panels.open = display.mode === 'retro';
+    panels.append(node('summary', sections.map(section => section.querySelector('h4').textContent).join(', ')));
+    const grid = node('div', null, 'ficha-panel-grid');
+    grid.append(...sections);
+    panels.append(grid);
+    return panels;
+  }
   function select(episode, openDetail = false) {
     if (openDetail) track('atlas_select_episode', { video_id: episode.video_id, episode_number: episode.episode_number, ...selectionMetrics() });
     selected = episode.video_id;
+    const retro = display.mode === 'retro';
     document.querySelectorAll('.cell').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.id === selected)));
+    const official = officialByVideo.get(episode.video_id);
+    const notes = notesByVideo.get(episode.video_id);
     const panel = $('detail');
-    panel.replaceChildren(node('span', `${label(episode)} / ${kindNames[episode.kind]}`, 'eyebrow'), node('h3', episode.title));
+    panel.replaceChildren(node('span', `${label(episode)} / ${kindNames[episode.kind]}`, 'eyebrow'), node('h3', episode.title), episodePicture(episode));
+    const main = node('div', null, 'ficha-main');
+    const tags = node('div', null, 'episode-topics');
+    (episode.topics ?? []).forEach(id => tags.append(node('span', topicsById.get(id)?.label ?? id, 'topic-label')));
+    main.append(tags.childNodes.length ? tags : node('p', 'Tema pendiente de clasificación.', 'audit'));
     const list = node('dl');
     const items = [
       ['Invitados', episode.guests?.length ? episode.guests.join(', ') : 'Sin identificar en el título'],
@@ -142,45 +272,19 @@
       row.append(node('dt', name), node('dd', content));
       list.append(row);
     });
-    const link = node('a', 'Escuchar en YouTube ↗', 'watch');
-    link.href = episode.youtube_url;
-    link.dataset.videoId = episode.video_id;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    panel.append(list, link, node('p', `Cifras consultadas: ${instant.format(new Date(episode.queried_at))} (Ciudad de México).`, 'audit'));
-    const official = officialByVideo.get(episode.video_id);
-    if (official) {
-      const section = node('section', null, 'official-notes');
-      const officialLink = node('a', 'Shownotes y fuentes en la web oficial ↗', 'official-page');
-      officialLink.href = official.page_url;
-      officialLink.target = '_blank'; officialLink.rel = 'noopener noreferrer';
-      section.append(officialLink);
-      const bibliography = node('details');
-      bibliography.append(node('summary', `Fuentes y material de LL (${official.sources.length} referencias · ${official.shownotes.length} shownotes)`));
-      const sources = node('ul');
-      official.sources.forEach(source => {
-        const item = node('li');
-        if (source.url) {
-          const link = node('a', source.title + ' ↗');
-          link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-          item.append(link);
-        } else item.textContent = source.title;
-        sources.append(item);
-      });
-      bibliography.append(sources);
-      const notes = node('ul');
-      official.shownotes.forEach(note => {
-        const item = node('li'), link = node('a', (note.label || 'Material oficial') + ' ↗');
-        link.href = note.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-        item.append(link); notes.append(item);
-      });
-      bibliography.append(notes, node('p', `Publicados por Leyendas Legendarias. Consulta: ${instant.format(new Date(official.queried_at))}.`, 'audit'));
-      section.append(bibliography); panel.append(section);
-    }
-    const tags = node('div', null, 'episode-topics');
-    (episode.topics ?? []).forEach(id => tags.append(node('span', topicsById.get(id)?.label ?? id, 'topic-label')));
-    if (tags.childNodes.length) panel.append(tags);
-    else panel.append(node('p', 'Tema pendiente de clasificación.'));
+    main.append(list);
+    if (notes?.summary) main.append(node('p', notes.summary, 'episode-summary'));
+    const actions = node('div', null, 'ficha-actions');
+    const watch = externalLink(retro ? '[Enter] Ver en YouTube ↗' : 'Escuchar en YouTube ↗', episode.youtube_url, 'watch');
+    watch.dataset.videoId = episode.video_id;
+    actions.append(watch);
+    if (official) actions.append(externalLink(retro ? '[F2] Ficha oficial en leyendaslegendarias.com ↗' : 'Ficha oficial en leyendaslegendarias.com ↗', official.page_url, 'official-page'));
+    main.append(actions);
+    panel.append(main);
+    const panels = episodePanels(episode, official, notes);
+    if (panels) panel.append(panels);
+    const foot = node('div', null, 'ficha-foot');
+    foot.append(node('p', `Cifras consultadas: ${instant.format(new Date(episode.queried_at))} (Ciudad de México).`, 'audit'));
     if (episode.topic_evidence?.length || episode.topic_review_note) {
       const evidence = node('details', null, 'topic-evidence');
       evidence.append(node('summary', 'Por qué aparece en estos temas'));
@@ -191,13 +295,14 @@
       const reviewLabel = reviewStatus === 'editorial' ? 'Clasificación revisada y aprobada por el responsable del proyecto.' : ['confirmed','corrected'].includes(reviewStatus) ? `Revisión temática asistida por ${reviewer}, basada en el título y la descripción.` : reviewStatus === 'uncertain' ? 'Caso ambiguo pendiente de revisión editorial.' : reviewStatus === 'stale' ? 'El texto cambió desde la auditoría; etiquetas recalculadas automáticamente.' : 'Coincidencias de texto; clasificación automática pendiente de revisión editorial.';
       evidence.append(evidenceList, node('p', reviewLabel));
       if (episode.topic_review_note) evidence.append(node('p', episode.topic_review_note));
-      panel.append(evidence);
+      foot.append(evidence);
     }
-    if (episode.topic_review_status === 'uncertain') panel.append(node('p', 'Clasificación temática pendiente de revisión.', 'review-pending'));
-    if (episode.metadata_status !== 'extracted') panel.append(node('p', 'Metadatos individuales pendientes; las vistas del inventario están redondeadas.', 'audit'));
-    if (episode.kind === 'por_revisar') panel.append(node('p', 'Este título requiere revisión para asignar una categoría.'));
-    if (episode.kind === 'especial') panel.append(node('p', 'Este especial conserva sus cifras y se muestra en tono neutro; no participa en la escala de color.'));
-    if (document.body.classList.contains('embedded')) {
+    if (episode.topic_review_status === 'uncertain') foot.append(node('p', 'Clasificación temática pendiente de revisión.', 'review-pending'));
+    if (episode.metadata_status !== 'extracted') foot.append(node('p', 'Metadatos individuales pendientes; las vistas del inventario están redondeadas.', 'audit'));
+    if (episode.kind === 'por_revisar') foot.append(node('p', 'Este título requiere revisión para asignar una categoría.'));
+    if (episode.kind === 'especial') foot.append(node('p', 'Este especial conserva sus cifras y se muestra en tono neutro; no participa en la escala de color.'));
+    panel.append(foot);
+    if (document.body.classList.contains('embedded') && !retro) {
       if (openDetail || panel.classList.contains('embedded-detail')) {
         panel.classList.add('embedded-detail');
         const row = [...document.querySelectorAll('.cell')].find(button => button.dataset.id === selected)?.closest('.year-row');
@@ -206,13 +311,19 @@
       }
       return;
     }
-    if (dialog.open || (openDetail && compactView.matches)) {
+    if (dialog.open || (openDetail && detailInDialog())) {
+      $('dialog-heading').textContent = retro ? `${label(episode)} · ${kindNames[episode.kind]}` : 'Episodio seleccionado';
       $('dialog-detail').replaceChildren(...Array.from(panel.childNodes, child => child.cloneNode(true)));
       if (!dialog.open) {
         hideTooltip();
         document.body.classList.add('episode-open');
         dialog.showModal();
+        // Retro: Enter opens YouTube, as the window's key bar says.
+        if (retro) dialog.querySelector('.watch')?.focus({ preventScroll: true });
       }
+    } else if (openDetail && !panel.matches(':hover')) {
+      const box = panel.getBoundingClientRect();
+      if (box.bottom < 0 || box.top > innerHeight) panel.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
   }
   function render() {
@@ -295,12 +406,14 @@
         button.type = 'button';
         button.dataset.id = episode.video_id;
         button.dataset.month = String(month + 1);
+        // Density level for the retro display (░ ▒ ▓ █); the modern display uses --cell-color.
+        button.dataset.level = excluded ? 'esp' : metricValue == null ? 'na' : String(Math.min(3, Math.floor(t * 4)));
         button.tabIndex = -1;
         button.style.setProperty('--cell-color', `rgb(${rgb.join(',')})`);
         const title = `${episode.title}. ${metricNames[metric]}: ${value(metricValue, true)}. ${episode.published_at ? date.format(new Date(episode.published_at)) : 'Fecha no disponible'}.`;
         button.setAttribute('aria-label', title);
         button.setAttribute('aria-pressed', String(selected === episode.video_id));
-        if (compactView.matches) button.setAttribute('aria-haspopup', 'dialog');
+        if (detailInDialog()) button.setAttribute('aria-haspopup', 'dialog');
         button.addEventListener('pointerenter', event => {
           if (event.pointerType !== 'touch') showTooltip(button, episode);
         });
@@ -469,17 +582,128 @@
   function trackYouTubeClick(event) {
     if (event.type === 'auxclick' && event.button !== 1) return;
     const link = event.target.closest('a');
-    if (!link || !link.matches('.watch, #episode-table a, .official-links a')) return;
+    if (!link || !link.matches('.watch, .chapter-link, #episode-table a, .official-links a')) return;
     const url = new URL(link.href);
     if (url.hostname !== 'www.youtube.com') return;
     track('atlas_youtube_click', {
       video_id: link.dataset.videoId ?? 'official_channel',
-      link_location: link.closest('#episode-table') ? 'table' : link.closest('#episode-dialog') ? 'dialog' : link.closest('.official-links') ? 'official_links' : 'detail',
+      link_location: link.closest('#episode-table') ? 'table' : link.matches('.chapter-link') ? 'chapters' : link.closest('#episode-dialog') ? 'dialog' : link.closest('.official-links') ? 'official_links' : 'detail',
       link_url: link.href
     });
   }
   document.addEventListener('click', trackYouTubeClick);
   document.addEventListener('auxclick', trackYouTubeClick);
+  // Latest episodes: newest numbered stories, a few at a time; a card opens the episode.
+  const latestSize = () => matchMedia('(max-width: 720px)').matches ? 1 : 3;
+  function renderLatest() {
+    const section = document.querySelector('.latest');
+    if (!section || !latest.length) return;
+    const size = latestSize();
+    latestStart = Math.max(0, Math.min(latestStart, latest.length - size));
+    const views = latest.map(e => e.view_count ?? 0), top = Math.max(...views, 1);
+    const cards = latest.slice(latestStart, latestStart + size).map(episode => {
+      const item = node('li');
+      const card = node('button', null, 'latest-card');
+      card.type = 'button';
+      card.setAttribute('aria-haspopup', detailInDialog() ? 'dialog' : 'false');
+      if (display.mode !== 'retro') {
+        const thumb = node('span', null, 'latest-thumb');
+        const picture = node('img');
+        picture.src = `${thumbsUrl}${encodeURIComponent(episode.video_id)}.webp`;
+        picture.alt = ''; picture.width = 320; picture.height = 180; picture.loading = 'lazy'; picture.decoding = 'async';
+        thumb.append(picture);
+        card.append(thumb);
+      }
+      const head = node('span', null, 'latest-meta');
+      head.append(node('span', label(episode), 'latest-num'), node('span', episode.published_at ? date.format(new Date(episode.published_at)) : 'Sin fecha'));
+      const bar = node('span', null, 'latest-bar');
+      bar.style.setProperty('--share', String((episode.view_count ?? 0) / top));
+      const metric = node('span', null, 'latest-views');
+      metric.append(node('span', 'Vistas'), bar, node('span', value(episode.view_count)));
+      card.append(head, node('span', episode.title, 'latest-title'), metric);
+      card.addEventListener('click', () => {
+        select(episode, true);
+        track('atlas_latest_open', { video_id: episode.video_id, position: latest.indexOf(episode) + 1 });
+      });
+      item.append(card);
+      return item;
+    });
+    $('latest-list').replaceChildren(...cards);
+    $('latest-position').textContent = `${latestStart + 1}–${Math.min(latest.length, latestStart + size)} de ${latest.length}`;
+    $('latest-prev').disabled = latestStart === 0;
+    $('latest-next').disabled = latestStart + size >= latest.length;
+    section.hidden = false;
+  }
+  $('latest-prev').addEventListener('click', () => { latestStart -= latestSize(); renderLatest(); });
+  $('latest-next').addEventListener('click', () => { latestStart += latestSize(); renderLatest(); });
+
+  function setTopic(id) {
+    selectedTopic = id;
+    $('topic-menu').querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.topic === id)));
+    $('topic-select').value = id;
+    render();
+    track('atlas_filter_change', { filter_name: 'topic', filter_value: selectedTopic, ...selectionMetrics() });
+  }
+  $('topic-select').addEventListener('change', () => setTopic($('topic-select').value));
+
+  // Retro menu bar: every entry moves to a real control of the page.
+  const menuActions = {
+    archivo: () => { $('episode-list').open = true; $('episode-list').querySelector('summary').focus(); $('episode-list').scrollIntoView({ block: 'start' }); },
+    buscar: () => $('search').focus(),
+    temas: () => $('topic-select').focus(),
+    invitados: () => $('guest').focus()
+  };
+  document.querySelectorAll('[data-menu]').forEach(button => button.addEventListener('click', () => menuActions[button.dataset.menu]()));
+  document.addEventListener('keydown', event => {
+    if (display.mode !== 'retro' || event.altKey || event.ctrlKey || event.metaKey) return;
+    const typing = event.target.closest?.('input, select, textarea');
+    if (event.key === '/' && !typing && !dialog.open) {
+      event.preventDefault();
+      $('search').focus();
+    } else if (event.key === 'F7') {
+      event.preventDefault();
+      changeDisplay({ monitor: MONITORS[(MONITORS.indexOf(display.monitor) + 1) % MONITORS.length] });
+    } else if (event.key === 'F2' && dialog.open) {
+      const official = dialog.querySelector('.official-page');
+      if (official) { event.preventDefault(); official.click(); }
+    }
+  });
+
+  // Boot screen: once per session, only when the page opens in retro and not as an embed or deep link.
+  const boot = $('boot');
+  const bootLines = [['Memoria base', '640K OK'], ['Leyendo playlist oficial', 'videos'], ['Episodios numerados', 'numbered'], ['Especiales · Desmuerto', 'special'], ['Cargando TEMAS.DAT', 'topics'], ['Cargando SHOWNOTES.DAT', 'sources'], ['Buscando huecos en el archivo', 'gaps']];
+  function bootValue(key, data) {
+    if (!data) return key === '640K OK' ? key : '…';
+    const count = kind => episodes.filter(e => e.kind === kind).length;
+    return { videos: `${number.format(episodes.length)} videos`, numbered: number.format(count('episodio')), special: `${count('especial')} · ${count('desmuerto')}`,
+      topics: `${(data.topic_index ?? []).length} temas`, sources: `${number.format(officialByVideo.size)} fichas`,
+      gaps: archivalGaps.length ? archivalGaps.map(note => `E${note.dataset.number} RETIRADO`).join(' · ') : 'ninguno' }[key] ?? key;
+  }
+  function fillBoot(data) {
+    $('boot-lines').replaceChildren(...bootLines.map(([name, key], index) => {
+      const line = node('li');
+      line.style.setProperty('--i', index);
+      const result = node('strong', bootValue(key, data));
+      if (key === 'gaps' && data && archivalGaps.length) result.className = 'boot-alert';
+      line.append(node('span', name), node('span', null, 'boot-leader'), result);
+      return line;
+    }));
+  }
+  let bootSeen = false;
+  try { bootSeen = sessionStorage.getItem('atlas-boot') === '1'; } catch (_) { /* Show it. */ }
+  if (display.mode === 'retro' && !bootSeen && !document.body.classList.contains('embedded') && !new URLSearchParams(location.search).has('episode') && boot.showModal) {
+    fillBoot(null);
+    boot.showModal();
+    boot.addEventListener('close', () => {
+      try { sessionStorage.setItem('atlas-boot', '1'); } catch (_) { /* Not persisted. */ }
+      $('search').focus({ preventScroll: true });
+    }, { once: true });
+  }
+  $('boot-enter').addEventListener('click', () => boot.close());
+
+  const notesRequest = fetch(document.body.dataset.notesUrl || 'data/episode-notes.json')
+    .then(response => response.ok ? response.json() : { by_video_id: {} })
+    .catch(() => ({ by_video_id: {} }));
   const officialRequest = fetch(document.body.dataset.sourcesUrl || 'data/official-sources.json', { cache: 'no-store' })
     .then(response => response.ok ? response.json() : { by_video_id: {} })
     .catch(() => ({ by_video_id: {} }));
@@ -510,13 +734,11 @@
       button.dataset.topic = topic.id;
       button.setAttribute('aria-pressed', String(topic.id === selectedTopic));
       if (topic.description) button.title = topic.description;
-      button.addEventListener('click', () => {
-        selectedTopic = topic.id;
-        $('topic-menu').querySelectorAll('button').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
-        render();
-        track('atlas_filter_change', { filter_name: 'topic', filter_value: selectedTopic, ...selectionMetrics() });
-      });
+      button.addEventListener('click', () => setTopic(topic.id));
       $('topic-menu').append(button);
+      const option = node('option', topic.id === 'all' ? `<Todos> (${number.format(topic.episode_count)})` : `${topic.label} (${number.format(topic.episode_count)})`);
+      option.value = topic.id;
+      $('topic-select').append(option);
     });
     const guestIndex = [...(data.guest_index ?? [])].sort((a,b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
     guestIndex.forEach(guest => {
@@ -538,6 +760,16 @@
     }
     $('heatmap').setAttribute('aria-busy', 'false');
     render();
+    const now = Date.now();
+    latest = episodes.filter(e => e.kind === 'episodio' && e.published_at && Date.parse(e.published_at) <= now).slice(-9).reverse();
+    renderLatest();
+    if (boot.open) fillBoot(data);
+    notesRequest.then(notes => {
+      Object.entries(notes.by_video_id ?? {}).forEach(([id, entry]) => notesByVideo.set(id, entry));
+      const current = episodes.find(e => e.video_id === selected);
+      // Refresh the open episode only when it is not being read in the dialog.
+      if (current && !dialog.open) select(current);
+    });
   }).catch(() => {
     $('heatmap').setAttribute('aria-busy', 'false');
     $('load-error').hidden = false;

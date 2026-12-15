@@ -77,6 +77,8 @@ input,select { display: block; width: 100%; background: #100a16; color: var(--in
 .detail { position: sticky; top: 24px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 6px; padding: 22px; min-height: 280px; }
 .detail h3 { font-size: 23px; line-height: 1.3; letter-spacing: -.025em; font-weight: 500; margin: 18px 0; }
 .detail p { font-size: 13px; color: var(--muted); }
+.episode-thumb { margin: 0 0 18px; }
+.episode-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border: 1px solid var(--line); border-radius: 4px; background: var(--line); }
 .detail dl { margin: 22px 0; }
 .detail dl>div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
 .detail dt { color: var(--muted); }
@@ -229,3 +231,35 @@ footer>a { display: inline-flex; align-items: center; min-height: 44px; }
 .official-notes summary { cursor: pointer; margin-block: 10px; }
 .official-notes ul { padding-left: 20px; overflow-wrap: anywhere; }
 .official-notes li { margin-bottom: 10px; }
+
+/* Latest episodes: newest numbered stories; each card opens the episode. */
+.latest { margin: 20px 0 6px; }
+.latest-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.latest-head h3 { font-size: 14px; font-weight: 500; margin: 0; }
+.latest-pager { display: flex; align-items: center; gap: 8px; font: 11px ui-monospace,monospace; color: var(--muted); }
+.latest-pager button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.latest-pager button:disabled { opacity: .4; cursor: default; }
+.latest-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.latest-card { display: flex; flex-direction: column; gap: 8px; width: 100%; height: 100%; padding: 0 0 14px; text-align: left; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; overflow: hidden; }
+@media(hover:hover) { .latest-card:hover { border-color: var(--accent); } }
+.latest-thumb img { display: block; width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; background: var(--line); }
+.latest-meta,.latest-title,.latest-views { padding: 0 14px; }
+.latest-meta { display: flex; justify-content: space-between; gap: 8px; font: 11px ui-monospace,monospace; color: var(--muted); }
+.latest-num { color: var(--accent); }
+.latest-title { font-size: 15px; line-height: 1.35; flex-grow: 1; }
+.latest-views { display: flex; align-items: center; gap: 8px; font: 11px ui-monospace,monospace; color: var(--muted); }
+.latest-bar { flex: none; width: calc(var(--share,0) * 64px); min-width: 4px; height: 6px; background: var(--accent); }
+@media(max-width:720px) { .latest-list { grid-template-columns: minmax(0,1fr); } }
+
+/* Episode sheet: summary, links and the collapsible chapters, shownotes and sources. */
+.episode-summary { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.ficha-actions { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; }
+.ficha-panels { margin: 12px 0; border-top: 1px solid var(--line); padding-top: 4px; font-size: 13px; }
+.ficha-panels>summary { cursor: pointer; min-height: 44px; padding: 10px 0; color: var(--accent); }
+.ficha-panels h4 { font-size: 11px; margin: 14px 0 6px; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: .08em; }
+.ficha-panels ul { margin: 0; padding-left: 18px; overflow-wrap: anywhere; }
+.ficha-panels ol { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
+.ficha-panels li { margin: 6px 0; }
+.ficha-panels a { color: var(--ink); }
+.chapter-time { font: 11px ui-monospace,monospace; color: var(--accent); margin-right: 4px; }
+.boot-screen { display: none; }

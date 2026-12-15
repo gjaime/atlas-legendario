@@ -18,11 +18,12 @@ import shutil
 import sqlite3
 import sys
 from zoneinfo import ZoneInfo
+from atlas_paths import DATA_DIR
 from leyendas_topics import apply_topic_review, classify_topics, compile_taxonomy, load_taxonomy, load_topic_reviews, pipeline_digest, reviews_digest, taxonomy_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / 'local-data/leyendas-legendarias'
-PUBLIC = ROOT / 'web/data'
+PUBLIC = DATA_DIR
 PLAYLIST = 'https://www.youtube.com/playlist?list=PLyyd3ce1KHvpnk4iG4TGiHHm-0_mXE68D'
 TZ = ZoneInfo('America/Mexico_City')
 
