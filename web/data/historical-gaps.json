@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "schema_version": 1,
+      "record_type": "historical_gap",
+      "id": "e29-paco-stanley",
+      "episode_number": 29,
+      "title": "El asesinato de Paco Stanley",
+      "guests": [
+        "El Tío Rober"
+      ],
+      "topics": [
+        "asesinos"
+      ],
+      "status": "removed_from_official_archive",
+      "status_label": "Retirado del canal oficial · Episodio perdido",
+      "original_release_date": "2019-09-18",
+      "calendar_year": 2019,
+      "calendar_month": 9,
+      "date_basis": "Fecha de estreno original documentada en el listado de episodios; no es un timestamp de publicación extraído de YouTube.",
+      "video_id": null,
+      "youtube_url": null,
+      "view_count": null,
+      "like_count": null,
+      "duration_seconds": null,
+      "recorded_on": "2026-12-14",
+      "note": "Este hueco recuerda al E29, conocido como el episodio perdido de Paco Stanley. No aparece en la playlist oficial consultada. Existen reportes de copias conservadas por terceros; no se afirma que el contenido esté completamente perdido. No se dispone de metadatos originales de YouTube verificados.",
+      "sources": [
+        {
+          "title": "Uno TV · Referencia al E29 y su retiro del canal oficial",
+          "url": "https://www.unotv.com/virales/leyendas-legendarias-el-podcast-de-misterios-crimenes-y-casos-paranormales-que-te-enchinara-la-piel/",
+          "supports": [
+            "title",
+            "episode_number",
+            "status",
+            "preserved_copies_reported"
+          ]
+        },
+        {
+          "title": "Wikipedia · Listado de episodios (fecha original e invitado)",
+          "url": "https://es.wikipedia.org/wiki/Leyendas_Legendarias#Listado_de_episodios",
+          "supports": [
+            "original_release_date",
+            "guests"
+          ]
+        }
+      ]
+    }
+  ]
+}

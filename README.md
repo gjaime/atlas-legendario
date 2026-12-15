@@ -1,0 +1,55 @@
+# Atlas legendario
+
+Un mapa abierto para volver a las historias de **Leyendas Legendarias**: calendario por año y mes, búsqueda, temas, invitados y enlaces a los episodios oficiales.
+
+Preparado para que el equipo del podcast pueda probarlo, adaptarlo e integrarlo en su web. Es un homenaje independiente; no es un producto oficial del podcast.
+
+- **Demo:** https://gjaime.github.io/atlas-legendario/
+- **Modo integrable:** https://gjaime.github.io/atlas-legendario/?embed=1
+- **Para Gabe y el equipo:** [presentación breve](docs/para-el-equipo.md)
+- **Para desarrollo web:** [integración y alojamiento](docs/integracion.md)
+- **Datos diarios:** [actualizador, horario e histórico](docs/actualizacion-diaria.md)
+
+## Probar en un minuto
+
+```sh
+python3 -m http.server 8000 --directory web
+```
+
+Abrir http://localhost:8000. La interfaz es HTML, CSS y JavaScript; no requiere Node, Hugo, base de datos ni claves para visualizar el catálogo incluido. `web/` puede copiarse a cualquier alojamiento estático, incluso bajo una subcarpeta.
+
+## Qué incluye
+
+- Catálogo inicial de 428 videos, con consulta y métricas fechadas.
+- Calendario adaptable: las columnas llenan el ancho disponible y las celdas móviles miden 28 px de alto.
+- Temas, invitados, tabla ordenable, CSV y fichas accesibles.
+- Hueco documentado del E29 de Paco Stanley, separado de las métricas de videos disponibles.
+- Actualizador diario de vistas, likes y comentarios, con histórico JSON y SQLite local.
+- API oficial opcional mediante `YOUTUBE_API_KEY`; sin clave utiliza `yt-dlp`.
+- GitHub Actions a las **06:00 de Ciudad de México** (12:00 UTC), con ejecución manual y demo en GitHub Pages. El horario de GitHub es aproximado.
+- Alternativa `systemd` para que LL ejecute el proceso en su infraestructura.
+- Analytics desactivado por defecto. LL puede conectar su propia propiedad o escuchar los eventos del módulo.
+
+El actualizador diario refresca los videos **ya catalogados**. La incorporación de nuevos episodios se realiza con el recolector de inventario, descrito en la guía de actualización. Las etiquetas aprobadas no se sobrescriben al actualizar contadores.
+
+## Actualizar y comprobar
+
+Python 3.10 o superior, en Linux/macOS:
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/update_metrics.py
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python -m unittest discover -s scripts -p 'test_*.py' -v
+```
+
+Si YouTube bloquea la extracción desde un runner, el trabajo conserva el catálogo anterior y marca el fallo. La API oficial con una clave propia es la opción preferible para un servicio mantenido por el equipo. Los resultados parciales aceptables conservan el timestamp anterior de cada video fallido y se identifican en la interfaz.
+
+## Entrega y licencia
+
+Pueden hacer fork, alojarlo por su cuenta o incorporar el código a su sitio. El código y la documentación propia tienen licencia MIT. Las marcas y contenidos del podcast mantienen sus derechos y atribución: [NOTICE](NOTICE.md).
+
+## Datos de acceso público
+
+El Atlas utiliza únicamente metadatos y contadores públicamente visibles de YouTube: títulos, fechas, vistas, likes y comentarios totales cuando están disponibles. No requiere acceso a la cuenta de Leyendas Legendarias, YouTube Studio ni a sus estadísticas privadas. La API oficial de YouTube Data v3 es una alternativa para obtener esos datos públicos mediante una clave propia; no se conecta a YouTube Analytics ni consulta retención, ingresos o datos personales de audiencia.

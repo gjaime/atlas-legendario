@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09070c">
+  <title>Atlas legendario · Leyendas Legendarias</title>
+  <meta name="description" content="Un homenaje independiente: explora los episodios de Leyendas Legendarias por año, visualizaciones y participación.">
+  
+  <meta property="og:title" content="Atlas legendario · Leyendas Legendarias">
+  <meta property="og:description" content="Un homenaje independiente: explora los episodios de Leyendas Legendarias por año, visualizaciones y participación.">
+  <meta property="og:type" content="website">
+  
+  
+
+
+  <link rel="icon" href="img/emblema.png" type="image/png">
+  <link rel="stylesheet" href="assets/atlas.css">
+  
+<script src="assets/analytics.js" defer></script>
+<script src="assets/atlas.js" defer></script>
+<script src="assets/embed.js" defer></script>
+</head>
+<body data-catalog-url="data/catalog.json" data-analytics-id="">
+  <a class="skip-link" href="#atlas">Ir al explorador</a>
+  <header class="site-header"><a href="https://www.leyendaslegendarias.com/">Leyendas Legendarias</a><a href="https://github.com/gjaime/atlas-legendario">Código y datos ↗</a></header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow"><span class="signal" aria-hidden="true"></span> ARCHIVO ABIERTO DE LO EXTRAORDINARIO</div>
+      <p class="edition">UN HOMENAJE HECHO CON DATOS / VOL. 01</p>
+      <div class="intro-heading">
+        <h1>Atlas<br><em>legendario.</em></h1>
+        <a class="podcast-logo" href="https://www.leyendaslegendarias.com/" aria-label="Visitar el sitio oficial de Leyendas Legendarias">
+          <img src="img/logo.webp" alt="Leyendas Legendarias" width="659" height="163" fetchpriority="high">
+          <img class="podcast-emblem" src="img/emblema.png" alt="Emblema de Leyendas Legendarias: calavera amarilla sobre fondo morado" width="1000" height="1000">
+        </a>
+      </div>
+      <div class="intro-bottom"><p>Crímenes, misterios y muchas horas en buena compañía. Un mapa para volver a las historias de <a href="https://www.youtube.com/@leyendaspodcast">Leyendas Legendarias</a> y descubrir la siguiente.</p><a class="explore-link" href="#atlas">Explorar episodios ↓</a></div>
+    </section>
+    <section class="stats" aria-label="Resumen del archivo"><div><strong id="stat-count">—</strong><span>videos en el archivo</span></div><div><strong id="stat-views">—</strong><span>visualizaciones acumuladas</span></div><div><strong id="stat-hours">—</strong><span>horas de historias</span></div><div><strong id="stat-years">—</strong><span>años de publicaciones</span></div></section>
+    <section id="atlas" class="explorer">
+      <div class="section-heading"><div><span class="eyebrow">01 / EXPLORA EL ARCHIVO</span><h2>Cada cuadro, una historia.</h2></div><p id="updated">Consultando el archivo…</p></div>
+      <form class="controls" onsubmit="return false">
+        <label class="search">Encuentra una historia<input id="search" type="search" placeholder="Título o número de episodio" autocomplete="off"></label>
+        <label class="metric-filter">Colorear por<select id="metric"><option value="view_count">Vistas totales</option><option value="likes_per_1000_views">Likes por cada mil vistas</option><option value="like_count">Likes totales</option></select></label>
+        <label>Invitado acreditado<select id="guest"><option value="all">Todos los invitados</option><option value="uncredited">Sin invitado identificado</option></select></label>
+      </form>
+      <section class="topics" aria-labelledby="topics-heading">
+        <h3 id="topics-heading">Guía por temas</h3>
+        <div id="topic-menu" class="topic-menu" role="group" aria-label="Filtrar episodios por tema"></div>
+        <p class="map-help">Un episodio puede aparecer en varios temas. Las etiquetas se basan en títulos y descripciones, con revisión asistida por IA y decisiones editoriales; la ficha muestra su procedencia. Los conteos corresponden al archivo completo.</p>
+      </section>
+      <div class="map-meta"><p id="results" role="status" aria-live="polite"></p><div class="legend"><span id="legend-min">Menos</span><span class="gradient" aria-hidden="true"></span><span id="legend-max">Más</span><span class="missing-key" aria-hidden="true"></span><span>Sin dato</span><span class="special-key" aria-hidden="true"></span><span>ESP sin escala</span><span class="archive-key" aria-hidden="true"></span><span>Hueco histórico</span></div></div>
+      <p class="map-help" id="scale-note"></p>
+      <p class="map-help">Años en filas y meses en columnas, según la publicación en YouTube. Dentro de cada mes, los episodios van de arriba abajo en orden de fecha. En pantallas pequeñas, los meses se acomodan en varias filas. Con teclado: ← → cambia de mes; ↑ ↓ recorre episodios del mismo mes; Inicio/Fin salta dentro del año; Enter selecciona.</p>
+      <p class="map-help" id="guest-note">El índice de invitados se basa en los créditos de los títulos; puede haber participaciones sin identificar.</p>
+      <div class="atlas-layout"><div class="heatmap-scroll" role="region" aria-label="Calendario de episodios por año y mes"><div id="heatmap" aria-label="Episodios agrupados por año y mes" aria-busy="true"></div></div><aside id="detail" class="detail" aria-label="Episodio seleccionado"><span class="eyebrow">TU PRÓXIMA HISTORIA</span><h3>Hay mucho por descubrir.</h3><p>Selecciona un episodio en el mapa para explorar sus cifras y escucharlo en YouTube.</p></aside></div>
+      <section class="archive-notes" aria-labelledby="archive-notes-heading">
+        <h3 id="archive-notes-heading">Los huecos también cuentan una historia.</h3>
+        
+        <article class="archive-note" id="archivo-e29-paco-stanley" tabindex="-1" data-archive-gap data-gap-id="e29-paco-stanley" data-number="29" data-title="El asesinato de Paco Stanley" data-year="2019" data-month="9" data-date="2019-09-18" data-guests="El Tío Rober" data-topics="asesinos">
+          <span class="eyebrow">HUECO EN EL ARCHIVO · E29</span>
+          <h4>El asesinato de Paco Stanley</h4>
+          <p><strong>Retirado del canal oficial · Episodio perdido</strong></p>
+          <p>Este hueco recuerda al E29, conocido como el episodio perdido de Paco Stanley. No aparece en la playlist oficial consultada. Existen reportes de copias conservadas por terceros; no se afirma que el contenido esté completamente perdido. No se dispone de metadatos originales de YouTube verificados.</p>
+          <p>Estreno original documentado: <time datetime="2019-09-18">18/09/2019</time> · Invitado: El Tío Rober.</p>
+          <p class="map-help">Fecha de estreno original documentada en el listado de episodios; no es un timestamp de publicación extraído de YouTube. Esta referencia histórica no se incluye en las métricas, la tabla ni el CSV de los videos consultados.</p>
+          <div class="archive-sources"><a href="https://www.unotv.com/virales/leyendas-legendarias-el-podcast-de-misterios-crimenes-y-casos-paranormales-que-te-enchinara-la-piel/" target="_blank" rel="noopener noreferrer">Uno TV · Referencia al E29 y su retiro del canal oficial ↗</a><a href="https://es.wikipedia.org/wiki/Leyendas_Legendarias#Listado_de_episodios" target="_blank" rel="noopener noreferrer">Wikipedia · Listado de episodios (fecha original e invitado) ↗</a><a href="data/historical-gaps.json">Ver ficha histórica · JSON</a></div>
+        </article>
+        
+      </section>
+      <p id="load-error" class="error" role="alert" hidden>No pudimos cargar el archivo. Intenta recargar la página.</p>
+      <noscript><p>Activa JavaScript para explorar el mapa. También puedes <a href="data/catalog.json">consultar el catálogo en JSON</a>.</p></noscript>
+      <details class="listing" id="episode-list"><summary>Explorar como tabla</summary><div class="table-scroll"><table role="table"><caption>Vistas y likes se muestran en miles (K), redondeados a enteros. Selecciona un encabezado para ordenar; vuelve a seleccionarlo para invertir el orden. El título abre YouTube.</caption><thead role="rowgroup"><tr role="row">
+        <th role="columnheader" scope="col" aria-sort="none"><button type="button" class="sort-column" data-sort="episode_number">Episodio <span aria-hidden="true">↕</span></button></th>
+        <th role="columnheader" scope="col" aria-sort="none"><button type="button" class="sort-column" data-sort="title">Título <span aria-hidden="true">↕</span></button></th>
+        <th role="columnheader" scope="col" aria-sort="ascending"><button type="button" class="sort-column" data-sort="published_at">Publicación <span aria-hidden="true">↑</span></button></th>
+        <th role="columnheader" scope="col" aria-sort="none"><button type="button" class="sort-column" data-sort="view_count">Vistas <span aria-hidden="true">↕</span></button></th>
+        <th role="columnheader" scope="col" aria-sort="none"><button type="button" class="sort-column" data-sort="like_count">Likes <span aria-hidden="true">↕</span></button></th>
+      </tr></thead><tbody role="rowgroup" id="episode-table"></tbody></table></div><p class="sr-only" id="table-sort-status" role="status"></p></details>
+      <button id="download" class="download" type="button" disabled>Descargar selección · CSV ↓</button>
+    </section>
+    <section class="method"><div><span class="eyebrow">02 / DETRÁS DEL MAPA</span><h2>Popularidad,<br>con contexto.</h2></div><div><p>Las <strong>vistas y los likes</strong> son contadores acumulados hasta la fecha de consulta. La antigüedad del video y el crecimiento de la audiencia influyen en sus cifras.</p><p>Los estrenos tienen un impulso inicial y la audiencia del programa ha crecido. Compara las cifras con ese contexto: las vistas y los likes expresan alcance y participación, <strong>no una calificación de calidad</strong>. Los colores usan una escala lineal común a los resultados filtrados, excluyendo los especiales ESP.</p><p>El archivo conserva las entradas de la <a href="https://www.youtube.com/playlist?list=PLyyd3ce1KHvpnk4iG4TGiHHm-0_mXE68D">playlist oficial</a>, incluidos especiales y desmuerto. Las categorías se infieren del título y pueden requerir revisión. Una celda rayada indica una métrica no disponible, nunca un cero.</p><p id="coverage"></p></div></section>
+    <footer>
+      <div class="podcast-credit">
+        <p>Un homenaje independiente y de código abierto a Leyendas Legendarias.<br>El podcast y sus contenidos pertenecen a sus creadores. Visita sus sitios oficiales y apoya su trabajo.</p>
+        <nav class="official-links" aria-label="Sitios oficiales de Leyendas Legendarias">
+          <a href="https://www.youtube.com/@leyendaspodcast" target="_blank" rel="noopener noreferrer" aria-label="Canal oficial de YouTube, abre otra pestaña">Canal oficial de YouTube ↗</a>
+          <a href="https://www.patreon.com/leyendaspodcast" target="_blank" rel="noopener noreferrer" aria-label="Apóyalos en Patreon, abre otra pestaña">Apóyalos en Patreon ↗</a>
+        </nav>
+      </div>
+      <a href="https://www.leyendaslegendarias.com/episodios">Episodios oficiales ↗</a>
+    </footer>
+  </main>
+  <dialog class="episode-dialog" id="episode-dialog" aria-labelledby="dialog-heading">
+    <header class="dialog-header"><h2 id="dialog-heading">Episodio seleccionado</h2><button id="close-episode" type="button" aria-label="Cerrar detalle del episodio">Cerrar ×</button></header>
+    <div id="dialog-detail" class="detail dialog-detail"></div>
+  </dialog>
+</body>
+</html>

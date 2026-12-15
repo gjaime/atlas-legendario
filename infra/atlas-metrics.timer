@@ -1,0 +1,11 @@
+[Unit]
+Description=Captura diaria de métricas de Atlas legendario
+
+[Timer]
+OnCalendar=*-*-* 06:00:00 America/Mexico_City
+Persistent=true
+RandomizedDelaySec=5min
+Unit=atlas-metrics.service
+
+[Install]
+WantedBy=timers.target

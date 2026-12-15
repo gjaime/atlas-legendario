@@ -1,0 +1,17 @@
+[Unit]
+Description=Actualizar métricas públicas de Atlas legendario
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=atlas
+WorkingDirectory=/opt/atlas-legendario
+EnvironmentFile=-/etc/atlas-legendario.env
+ExecStart=/opt/atlas-legendario/.venv/bin/python scripts/update_metrics.py --state-dir /var/lib/atlas-legendario
+TimeoutStartSec=45min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/atlas-legendario/web/data /var/lib/atlas-legendario
