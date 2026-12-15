@@ -1,5 +1,13 @@
 # Atlas legendario
 
+<p align="center">
+  <a href="https://www.leyendaslegendarias.com/">
+    <img src="web/img/logo.webp" alt="Leyendas Legendarias" width="480">
+  </a>
+</p>
+
+<p align="center"><small>Logo de Leyendas Legendarias · <a href="web/img/NOTICE.md">Créditos y procedencia</a></small></p>
+
 Un mapa abierto para volver a las historias de **Leyendas Legendarias**: calendario por año y mes, búsqueda, temas, invitados y enlaces a los episodios oficiales.
 
 Preparado para que el equipo del podcast pueda probarlo, adaptarlo e integrarlo en su web. Es un homenaje independiente; no es un producto oficial del podcast.
